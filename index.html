@@ -76,14 +76,18 @@ nav button.active{color:var(--red);transform:translateY(-2px)}
 </head>
 <body>
 
-<!-- ЭКРАН БЛОКИРОВКИ ВХОДА ВНЕ TELEGRAM -->
+<!-- ЭКРАН БЛОКИРОВКИ ВХОДА ВНЕ TELEGRAM (С РАЗБЛОКИРОВКОЙ ДЛЯ ВАЙТЛИСТ-НОУТБУКА) -->
 <div id="tg-block-modal" class="modal-bg">
   <div class="modal-box" style="text-align:center;">
     <div style="width:48px;height:48px;border-radius:14px;background:#FFF1F2;color:var(--red);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
       <i data-lucide="shield-alert" style="width:26px;height:26px;"></i>
     </div>
     <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:17px;margin-bottom:8px;">Доступ ограничен</h2>
-    <p style="font-size:13px;color:var(--sub);line-height:1.45;">Для защиты аккаунтов администраторов и студентов вход возможен только внутри официального Telegram-бота.</p>
+    <p style="font-size:13px;color:var(--sub);line-height:1.45;margin-bottom:14px;">Вход возможен только внутри официального Telegram-бота или с авторизованного устройства администратора.</p>
+    <div style="display:flex;gap:6px;">
+      <input type="password" id="laptop-pin-input" placeholder="PIN-код ноутбука" style="text-align:center;">
+      <button class="btn btn-navy" onclick="unlockLaptopDevice()">Войти</button>
+    </div>
   </div>
 </div>
 
@@ -242,8 +246,18 @@ nav button.active{color:var(--red);transform:translateY(-2px)}
       </div>
     </div>
 
-    <!-- Управление ролями и отвязка аккаунтов -->
+    <!-- Управление ролями, отвязка аккаунтов и вайтлист браузера -->
     <div id="ap-roles" class="a-pan">
+      <div class="card" style="background:#F8FAFC;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <div style="font-size:13px;font-weight:700;">Вайтлист этого браузера</div>
+            <div style="font-size:11px;color:var(--sub);" id="wl-status-text">Проверка статуса устройства...</div>
+          </div>
+          <button class="btn btn-navy" id="wl-toggle-btn" style="padding:7px 10px;font-size:11px;" onclick="toggleWhitelistDevice()">Добавить</button>
+        </div>
+      </div>
+
       <div class="card">
         <h3 style="font-size:14px;margin-bottom:4px;">Защищённые аккаунты и роли</h3>
         <p style="font-size:11px;color:var(--sub);margin-bottom:10px;">Главный администратор защищён от изменения роли и отвязки. Занятые ФИО заблокированы для повторной регистрации.</p>
@@ -266,7 +280,9 @@ const CONFIG = {
   SUPABASE_URL: 'https://zpdctlxczytdspktobxi.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_R4xWo-ck8DsMGkgaxsNxDw_ksGRAfWC',
   GOOGLE_SHEET_CSV_URL: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT9N2rOd1gHhekya0Tx3Vux_bmrET59GhkSQPj_9nUyWnvAgkQdYznup8wPi-r1qpTm-1HfJzdoJ6WP/pub?gid=1509164901&single=true&output=csv',
-  PROTECTED_ADMIN_IDS: ['6245261079']
+  PROTECTED_ADMIN_IDS: ['6245261079'],
+  LAPTOP_WHITELIST_PIN: '6245',
+  WHITELIST_TOKEN: 'ngok_laptop_wl_6245261079_verified'
 };
 
 const DEFAULT_STUDENTS = [
@@ -317,6 +333,45 @@ function isProtectedAdmin(tgId) {
   return CONFIG.PROTECTED_ADMIN_IDS.includes(String(tgId));
 }
 
+function isLaptopWhitelisted() {
+  return localStorage.getItem('ngok_laptop_wl') === CONFIG.WHITELIST_TOKEN;
+}
+
+function unlockLaptopDevice() {
+  const pin = document.getElementById('laptop-pin-input').value.trim();
+  if (pin !== CONFIG.LAPTOP_WHITELIST_PIN) {
+    alert('Неверный PIN-код устройства');
+    return;
+  }
+  localStorage.setItem('ngok_laptop_wl', CONFIG.WHITELIST_TOKEN);
+  document.getElementById('tg-block-modal').classList.remove('open');
+  initApp();
+}
+
+function toggleWhitelistDevice() {
+  if (isLaptopWhitelisted()) {
+    localStorage.removeItem('ngok_laptop_wl');
+  } else {
+    localStorage.setItem('ngok_laptop_wl', CONFIG.WHITELIST_TOKEN);
+  }
+  updateWhitelistUI();
+}
+
+function updateWhitelistUI() {
+  const txt = document.getElementById('wl-status-text');
+  const btn = document.getElementById('wl-toggle-btn');
+  if (!txt || !btn) return;
+  if (isLaptopWhitelisted()) {
+    txt.textContent = 'Устройство в вайтлисте (вход с браузера разрешён)';
+    txt.style.color = '#065F46';
+    btn.textContent = 'Удалить';
+  } else {
+    txt.textContent = 'Устройство не в вайтлисте';
+    txt.style.color = '#475569';
+    btn.textContent = 'Добавить';
+  }
+}
+
 function canManage() {
   return currentUser && ['starosta','deputy','admin'].includes(currentUser.role);
 }
@@ -324,12 +379,25 @@ function canManage() {
 async function initApp() {
   lucide.createIcons();
 
-  // ЖЁСТКАЯ ЗАЩИТА: запрещаем открытие вне официального Telegram WebApp
-  const tgUser = tg?.initDataUnsafe?.user;
-  if (!tg || !tg.initData || !tgUser || !tgUser.id) {
-    document.getElementById('tg-block-modal').classList.add('open');
-    lucide.createIcons();
-    return;
+  // Поддержка быстрого добавления ноутбука в вайтлист через параметр ?wl=6245
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('wl') === CONFIG.LAPTOP_WHITELIST_PIN) {
+    localStorage.setItem('ngok_laptop_wl', CONFIG.WHITELIST_TOKEN);
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }
+
+  let tgUser = tg?.initDataUnsafe?.user;
+  const hasValidTgSession = Boolean(tg && tg.initData && tgUser && tgUser.id);
+
+  // Если вход из обычного браузера — пускаем ТОЛЬКО если ноутбук в вайтлисте
+  if (!hasValidTgSession) {
+    if (isLaptopWhitelisted()) {
+      tgUser = { id: Number(CONFIG.PROTECTED_ADMIN_IDS[0]), username: 'laptop_admin', first_name: 'Ноутбук Админа' };
+    } else {
+      document.getElementById('tg-block-modal').classList.add('open');
+      lucide.createIcons();
+      return;
+    }
   }
 
   fillSelect('g-subj', SUBJECTS);
@@ -354,7 +422,6 @@ async function initAuth(tgUser) {
 
   let found = allUsers.find(u => Number(u.tg_id) === tgId);
 
-  // Несменяемый статус администратора для защищённого ID
   if (isProtectedAdmin(tgId)) {
     if (!found) {
       const { data: created } = await sb.from('group_users').upsert([{
@@ -368,12 +435,11 @@ async function initAuth(tgUser) {
   }
 
   if (found) {
-    if (username && found.username !== username) {
+    if (username && username !== 'laptop_admin' && found.username !== username) {
       await sb.from('group_users').update({ username }).eq('tg_id', tgId);
     }
     applyUserSession(found);
   } else {
-    // Показываем только свободные ФИО, которые ещё никто не занял
     const taken = new Set(allUsers.map(u => u.student_name));
     const freeStudents = rosterList.filter(s => !taken.has(s));
     if (!freeStudents.length) {
@@ -395,7 +461,6 @@ async function registerUser() {
   const btn = document.getElementById('btn-reg-submit');
   btn.disabled = true;
 
-  // Повторная проверка перед записью, чтобы исключить одновременный захват ФИО
   const { data: existing } = await sb.from('group_users').select('tg_id').eq('student_name', student_name).maybeSingle();
   if (existing) {
     btn.disabled = false;
@@ -427,6 +492,7 @@ function applyUserSession(user) {
   if (canManage()) {
     chip.classList.add('staff');
     document.getElementById('nav-adm').style.display = 'flex';
+    updateWhitelistUI();
     loadUsersList();
   }
   const savedFilter = localStorage.getItem('ngok_selected_student');
@@ -524,7 +590,7 @@ async function saveEditedStudent() {
   }
 
   closeEditStudent();
-  tg.HapticFeedback?.notificationOccurred('success');
+  tg?.HapticFeedback?.notificationOccurred('success');
   await loadRoster();
   await loadGrades();
   await loadUsersList();
@@ -538,7 +604,7 @@ async function addStudentToRoster() {
   const { error } = await sb.from('group_roster').insert([{ full_name: name }]);
   if (error) return alert('Ошибка: ' + error.message);
   inp.value = '';
-  tg.HapticFeedback?.notificationOccurred('success');
+  tg?.HapticFeedback?.notificationOccurred('success');
   await loadRoster();
 }
 
@@ -555,7 +621,7 @@ function copyRoster() {
 }
 
 // ==========================================
-// УПРАВЛЕНИЕ РОЛЯМИ И ОТВЯЗКА АККАУНТА (С ЗАЩИТОЙ АДМИНОВ)
+// УПРАВЛЕНИЕ РОЛЯМИ И ОТВЯЗКА АККАУНТА
 // ==========================================
 async function loadUsersList() {
   const { data } = await sb.from('group_users').select('*').order('student_name', { ascending: true });
@@ -595,7 +661,7 @@ async function changeUserRole(tgId, newRole) {
   if (!canManage() || isProtectedAdmin(tgId)) return;
   const { error } = await sb.from('group_users').update({ role: newRole }).eq('tg_id', tgId);
   if (error) return alert('Ошибка смены роли: ' + error.message);
-  tg.HapticFeedback?.notificationOccurred('success');
+  tg?.HapticFeedback?.notificationOccurred('success');
 }
 
 async function unlinkUserAccount(tgId, studentName) {
@@ -603,7 +669,7 @@ async function unlinkUserAccount(tgId, studentName) {
   if (!confirm(`Отвязать Telegram-аккаунт от «${studentName}»? При следующем входе студент сможет выбрать своё ФИО заново.`)) return;
   const { error } = await sb.from('group_users').delete().eq('tg_id', tgId);
   if (error) return alert('Ошибка отвязки: ' + error.message);
-  tg.HapticFeedback?.notificationOccurred('success');
+  tg?.HapticFeedback?.notificationOccurred('success');
   await loadUsersList();
 }
 
@@ -649,7 +715,7 @@ async function addNews() {
     } catch (e) {}
     document.getElementById('n-title').value = '';
     document.getElementById('n-body').value = '';
-    tg.HapticFeedback?.notificationOccurred('success');
+    tg?.HapticFeedback?.notificationOccurred('success');
     loadNews();
     alert('Объявление опубликовано и отправлено группе');
   } else {
@@ -701,7 +767,7 @@ async function addGrade() {
   const { error } = await sb.from('grades').insert([{ student_name, subject, grade, comment }]);
   if (!error) {
     document.getElementById('g-comm').value = '';
-    tg.HapticFeedback?.notificationOccurred('success');
+    tg?.HapticFeedback?.notificationOccurred('success');
     loadGrades();
     alert('Оценка добавлена');
   } else alert('Ошибка: ' + error.message);
@@ -742,7 +808,7 @@ async function addTask() {
   if (!error) {
     document.getElementById('t-desc').value = '';
     document.getElementById('t-urg').checked = false;
-    tg.HapticFeedback?.notificationOccurred('success');
+    tg?.HapticFeedback?.notificationOccurred('success');
     loadTasks();
     alert('Задание добавлено');
   } else alert('Ошибка: ' + error.message);
