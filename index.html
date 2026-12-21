@@ -14,7 +14,7 @@
 body{background:var(--bg);color:var(--text);padding-bottom:84px;overflow-x:hidden}
 header{background:var(--navy);color:#fff;padding:12px 16px;position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 12px rgba(15,23,42,.15)}
 .brand{display:flex;align-items:center;gap:10px}
-.mark{background:var(--red);font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:12px;padding:6px 9px;border-radius:8px;letter-spacing:.5px}
+.mark{background:var(--red);font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:12px;padding:6px 9px;border-radius:8px;letter-spacing:.5px;color:#fff}
 .brand h1{font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700}
 .brand p{font-size:11px;color:var(--muted)}
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff;transition:transform .2s}
@@ -56,6 +56,7 @@ textarea{min-height:76px;resize:vertical}
 .sc-hi{background:var(--em-bg);color:var(--em-tx)}.sc-md{background:#FFFBEB;color:#92400E}.sc-lo{background:#FFF1F2;color:#9F1239}
 .role-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;background:#EFF6FF;color:var(--blue);border:1px solid #BFDBFE}
 .urg-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;background:#FFF1F2;color:var(--red)}
+.lock-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--em-tx);background:var(--em-bg);border:1px solid var(--em-bd);padding:4px 8px;border-radius:8px}
 .a-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#E2E8F0;padding:4px;border-radius:12px;margin-bottom:12px}
 .a-tab{border:none;background:transparent;padding:7px 2px;border-radius:8px;font-size:10px;font-weight:700;color:var(--sub);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:all .15s}
 .a-tab.active{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.08)}
@@ -67,13 +68,24 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid 
 nav button{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;cursor:pointer;flex:1;transition:color .15s,transform .15s}
 nav button.active{color:var(--red);transform:translateY(-2px)}
 .empty{background:#fff;border:1px dashed #CBD5E1;border-radius:14px;padding:28px 14px;text-align:center;color:var(--sub);font-size:13px}
-.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.75);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.82);backdrop-filter:blur(5px);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
 .modal-bg.open{display:flex;animation:fadeBg .2s ease}
 @keyframes fadeBg{from{opacity:0}to{opacity:1}}
-.modal-box{background:#fff;border-radius:18px;padding:20px;max-width:400px;width:100%;box-shadow:0 20px 35px rgba(0,0,0,.25);animation:popIn .25s cubic-bezier(.16,1,.3,1)}
+.modal-box{background:#fff;border-radius:18px;padding:20px;max-width:400px;width:100%;box-shadow:0 20px 35px rgba(0,0,0,.3);animation:popIn .25s cubic-bezier(.16,1,.3,1)}
 </style>
 </head>
 <body>
+
+<!-- ЭКРАН БЛОКИРОВКИ ВХОДА ВНЕ TELEGRAM -->
+<div id="tg-block-modal" class="modal-bg">
+  <div class="modal-box" style="text-align:center;">
+    <div style="width:48px;height:48px;border-radius:14px;background:#FFF1F2;color:var(--red);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+      <i data-lucide="shield-alert" style="width:26px;height:26px;"></i>
+    </div>
+    <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:17px;margin-bottom:8px;">Доступ ограничен</h2>
+    <p style="font-size:13px;color:var(--sub);line-height:1.45;">Для защиты аккаунтов администраторов и студентов вход возможен только внутри официального Telegram-бота.</p>
+  </div>
+</div>
 
 <!-- МОДАЛЬНОЕ ОКНО ПРИВЯЗКИ АККАУНТА ТГ -->
 <div id="reg-modal" class="modal-bg">
@@ -82,11 +94,11 @@ nav button.active{color:var(--red);transform:translateY(-2px)}
       <div class="mark">НГОК</div>
       <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:17px;">Привязка аккаунта</h2>
     </div>
-    <p style="font-size:13px;color:var(--sub);margin-bottom:14px;">Выберите своё ФИО из списка группы ПД-925/4. Привязка идёт по постоянному Telegram ID — при смене @username повторная регистрация не потребуется.</p>
+    <p style="font-size:13px;color:var(--sub);margin-bottom:14px;">Выберите своё ФИО из свободных в списке группы ПД-925/4. Привязка закрепляется за вашим постоянным Telegram ID.</p>
     <div style="margin-bottom:14px;">
       <select id="reg-student-select"></select>
     </div>
-    <button class="btn btn-red" onclick="registerUser()">
+    <button class="btn btn-red" id="btn-reg-submit" onclick="registerUser()">
       <i data-lucide="link" style="width:16px;height:16px;"></i>
       <span>Подтвердить и войти</span>
     </button>
@@ -123,7 +135,7 @@ nav button.active{color:var(--red);transform:translateY(-2px)}
   </div>
   <div class="chip" id="role-chip">
     <i data-lucide="user" style="width:12px;height:12px;"></i>
-    <span id="role-lbl">Студент</span>
+    <span id="role-lbl">Проверка...</span>
   </div>
 </header>
 
@@ -233,8 +245,8 @@ nav button.active{color:var(--red);transform:translateY(-2px)}
     <!-- Управление ролями и отвязка аккаунтов -->
     <div id="ap-roles" class="a-pan">
       <div class="card">
-        <h3 style="font-size:14px;margin-bottom:4px;">Аккаунты, роли и отвязка</h3>
-        <p style="font-size:11px;color:var(--sub);margin-bottom:10px;">Назначьте роль или отвяжите аккаунт (иконка справа), если студент выбрал чужое ФИО при регистрации.</p>
+        <h3 style="font-size:14px;margin-bottom:4px;">Защищённые аккаунты и роли</h3>
+        <p style="font-size:11px;color:var(--sub);margin-bottom:10px;">Главный администратор защищён от изменения роли и отвязки. Занятые ФИО заблокированы для повторной регистрации.</p>
         <div id="users-roles-list"></div>
       </div>
     </div>
@@ -254,7 +266,7 @@ const CONFIG = {
   SUPABASE_URL: 'https://zpdctlxczytdspktobxi.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_R4xWo-ck8DsMGkgaxsNxDw_ksGRAfWC',
   GOOGLE_SHEET_CSV_URL: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT9N2rOd1gHhekya0Tx3Vux_bmrET59GhkSQPj_9nUyWnvAgkQdYznup8wPi-r1qpTm-1HfJzdoJ6WP/pub?gid=1509164901&single=true&output=csv',
-  MAIN_STAROSTA_ID: '6245261079'
+  PROTECTED_ADMIN_IDS: ['6245261079']
 };
 
 const DEFAULT_STUDENTS = [
@@ -288,8 +300,8 @@ const PAIR_TIMES = {'1':'08.30-10.00','2':'10.00-11.30','3':'11.50-13.20','4':'1
 const WEEK_DAYS = {'1':'Понедельник','2':'Вторник','3':'Среда','4':'Четверг','5':'Пятница','6':'Суббота','7':'Воскресенье'};
 const ROLE_NAMES = { starosta:'Староста', deputy:'Зам. старосты', admin:'Администратор', student:'Студент' };
 
-const tg = window.Telegram.WebApp;
-tg.expand(); tg.ready();
+const tg = window.Telegram?.WebApp;
+if (tg) { tg.expand(); tg.ready(); }
 const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
 
 let currentUser = null;
@@ -301,18 +313,31 @@ let allGrades = [];
 let allTasks = [];
 let allNews = [];
 
+function isProtectedAdmin(tgId) {
+  return CONFIG.PROTECTED_ADMIN_IDS.includes(String(tgId));
+}
+
 function canManage() {
   return currentUser && ['starosta','deputy','admin'].includes(currentUser.role);
 }
 
 async function initApp() {
+  lucide.createIcons();
+
+  // ЖЁСТКАЯ ЗАЩИТА: запрещаем открытие вне официального Telegram WebApp
+  const tgUser = tg?.initDataUnsafe?.user;
+  if (!tg || !tg.initData || !tgUser || !tgUser.id) {
+    document.getElementById('tg-block-modal').classList.add('open');
+    lucide.createIcons();
+    return;
+  }
+
   fillSelect('g-subj', SUBJECTS);
   fillSelect('f-g-subj', SUBJECTS, true);
   fillSelect('t-subj', SUBJECTS);
-  lucide.createIcons();
 
   await loadRoster();
-  await initAuth();
+  await initAuth(tgUser);
 
   loadSchedule(false);
   loadGrades();
@@ -320,21 +345,26 @@ async function initApp() {
   loadNews();
 }
 
-async function initAuth() {
-  const tgUser = tg.initDataUnsafe?.user;
-  const tgId = tgUser ? Number(tgUser.id) : Number(CONFIG.MAIN_STAROSTA_ID);
-  const username = tgUser?.username || '';
+async function initAuth(tgUser) {
+  const tgId = Number(tgUser.id);
+  const username = tgUser.username || '';
 
   const { data: users } = await sb.from('group_users').select('*');
   allUsers = users || [];
 
   let found = allUsers.find(u => Number(u.tg_id) === tgId);
 
-  if (!found && String(tgId) === String(CONFIG.MAIN_STAROSTA_ID)) {
-    const { data: created } = await sb.from('group_users').upsert([{
-      tg_id: tgId, student_name: 'Староста группы', username, role: 'starosta'
-    }]).select().single();
-    found = created || { tg_id: tgId, student_name: 'Староста группы', role: 'starosta' };
+  // Несменяемый статус администратора для защищённого ID
+  if (isProtectedAdmin(tgId)) {
+    if (!found) {
+      const { data: created } = await sb.from('group_users').upsert([{
+        tg_id: tgId, student_name: 'Администратор', username, role: 'admin'
+      }]).select().single();
+      found = created || { tg_id: tgId, student_name: 'Администратор', role: 'admin' };
+    } else if (found.role !== 'admin') {
+      await sb.from('group_users').update({ role: 'admin' }).eq('tg_id', tgId);
+      found.role = 'admin';
+    }
   }
 
   if (found) {
@@ -343,28 +373,47 @@ async function initAuth() {
     }
     applyUserSession(found);
   } else {
+    // Показываем только свободные ФИО, которые ещё никто не занял
     const taken = new Set(allUsers.map(u => u.student_name));
     const freeStudents = rosterList.filter(s => !taken.has(s));
-    fillSelect('reg-student-select', freeStudents.length ? freeStudents : rosterList);
+    if (!freeStudents.length) {
+      alert('Все ФИО в списке группы уже привязаны. Обратитесь к старосте или администратору.');
+      return;
+    }
+    fillSelect('reg-student-select', freeStudents);
     document.getElementById('reg-modal').classList.add('open');
     lucide.createIcons();
   }
 }
 
 async function registerUser() {
-  const tgUser = tg.initDataUnsafe?.user;
-  if (!tgUser) return alert('Откройте приложение внутри Telegram для привязки аккаунта');
+  const tgUser = tg?.initDataUnsafe?.user;
+  if (!tgUser || !tg.initData) return;
   const student_name = document.getElementById('reg-student-select').value;
   if (!student_name) return;
 
-  const { data, error } = await sb.from('group_users').upsert([{
+  const btn = document.getElementById('btn-reg-submit');
+  btn.disabled = true;
+
+  // Повторная проверка перед записью, чтобы исключить одновременный захват ФИО
+  const { data: existing } = await sb.from('group_users').select('tg_id').eq('student_name', student_name).maybeSingle();
+  if (existing) {
+    btn.disabled = false;
+    alert('Это ФИО только что было привязано другим аккаунтом. Обновите список.');
+    return;
+  }
+
+  const role = isProtectedAdmin(tgUser.id) ? 'admin' : 'student';
+  const { data, error } = await sb.from('group_users').insert([{
     tg_id: Number(tgUser.id),
     student_name,
     username: tgUser.username || '',
-    role: 'student'
+    role
   }]).select().single();
 
-  if (error) return alert('Ошибка регистрации: ' + error.message);
+  btn.disabled = false;
+  if (error) return alert('Это ФИО уже занято или произошла ошибка: ' + error.message);
+
   document.getElementById('reg-modal').classList.remove('open');
   localStorage.setItem('ngok_selected_student', student_name);
   applyUserSession(data);
@@ -398,7 +447,7 @@ function onStudentFilterChange() {
 }
 
 // ==========================================
-// ОНЛАЙН-РЕДАКТОР СПИСКА ГРУППЫ (ДОБАВЛЕНИЕ, ИЗМЕНЕНИЕ ФИО, УДАЛЕНИЕ)
+// ОНЛАЙН-РЕДАКТОР СПИСКА ГРУППЫ
 // ==========================================
 async function loadRoster() {
   const { data } = await sb.from('group_roster').select('*').order('full_name', { ascending: true });
@@ -446,6 +495,7 @@ function renderRosterEditor(rows) {
 }
 
 function openEditStudent(id, oldName) {
+  if (!canManage()) return;
   document.getElementById('edit-stud-id').value = id;
   document.getElementById('edit-stud-old').value = oldName;
   document.getElementById('edit-stud-new').value = oldName;
@@ -457,6 +507,7 @@ function closeEditStudent() {
 }
 
 async function saveEditedStudent() {
+  if (!canManage()) return;
   const id = Number(document.getElementById('edit-stud-id').value);
   const oldName = document.getElementById('edit-stud-old').value;
   const newName = document.getElementById('edit-stud-new').value.trim();
@@ -465,7 +516,6 @@ async function saveEditedStudent() {
   const { error } = await sb.from('group_roster').update({ full_name: newName }).eq('id', id);
   if (error) return alert('Ошибка сохранения: ' + error.message);
 
-  // Синхронизируем новое ФИО в журнале оценок и привязанном аккаунте
   await sb.from('grades').update({ student_name: newName }).eq('student_name', oldName);
   await sb.from('group_users').update({ student_name: newName }).eq('student_name', oldName);
 
@@ -481,6 +531,7 @@ async function saveEditedStudent() {
 }
 
 async function addStudentToRoster() {
+  if (!canManage()) return;
   const inp = document.getElementById('new-stud-name');
   const name = inp.value.trim();
   if (!name) return;
@@ -492,6 +543,7 @@ async function addStudentToRoster() {
 }
 
 async function removeStudentFromRoster(id) {
+  if (!canManage()) return;
   if (!confirm('Удалить студента из списка группы?')) return;
   await sb.from('group_roster').delete().eq('id', id);
   await loadRoster();
@@ -503,7 +555,7 @@ function copyRoster() {
 }
 
 // ==========================================
-// УПРАВЛЕНИЕ РОЛЯМИ И ОТВЯЗКА АККАУНТА
+// УПРАВЛЕНИЕ РОЛЯМИ И ОТВЯЗКА АККАУНТА (С ЗАЩИТОЙ АДМИНОВ)
 // ==========================================
 async function loadUsersList() {
   const { data } = await sb.from('group_users').select('*').order('student_name', { ascending: true });
@@ -511,7 +563,7 @@ async function loadUsersList() {
   const box = document.getElementById('users-roles-list');
   if (!allUsers.length) { box.innerHTML = '<div class="empty">Пока нет привязанных аккаунтов</div>'; return; }
   box.innerHTML = allUsers.map(u => {
-    const isMainStarosta = String(u.tg_id) === String(CONFIG.MAIN_STAROSTA_ID);
+    const protectedAcc = isProtectedAdmin(u.tg_id);
     return `
       <div class="r-item">
         <div style="min-width:0;flex:1;">
@@ -519,16 +571,19 @@ async function loadUsersList() {
           <div style="font-size:11px;color:var(--sub);">ID: ${u.tg_id} ${u.username ? '• @'+esc(u.username) : ''}</div>
         </div>
         <div class="r-acts">
-          <select style="width:122px;padding:6px 6px;font-size:11px;" onchange="changeUserRole(${u.tg_id}, this.value)">
-            <option value="student" ${u.role==='student'?'selected':''}>Студент</option>
-            <option value="deputy" ${u.role==='deputy'?'selected':''}>Зам. старосты</option>
-            <option value="starosta" ${u.role==='starosta'?'selected':''}>Староста</option>
-            <option value="admin" ${u.role==='admin'?'selected':''}>Администратор</option>
-          </select>
-          ${!isMainStarosta ? `
+          ${protectedAcc ? `
+            <span class="lock-badge"><i data-lucide="lock" style="width:12px;height:12px;"></i>Админ (защищён)</span>
+          ` : `
+            <select style="width:122px;padding:6px 6px;font-size:11px;" onchange="changeUserRole(${u.tg_id}, this.value)">
+              <option value="student" ${u.role==='student'?'selected':''}>Студент</option>
+              <option value="deputy" ${u.role==='deputy'?'selected':''}>Зам. старосты</option>
+              <option value="starosta" ${u.role==='starosta'?'selected':''}>Староста</option>
+              <option value="admin" ${u.role==='admin'?'selected':''}>Администратор</option>
+            </select>
             <button class="btn-ic del" title="Отвязать аккаунт (сброс регистрации)" onclick="unlinkUserAccount(${u.tg_id}, '${escAttr(u.student_name)}')">
               <i data-lucide="user-x" style="width:15px;height:15px;"></i>
-            </button>` : ''}
+            </button>
+          `}
         </div>
       </div>
     `;
@@ -537,12 +592,14 @@ async function loadUsersList() {
 }
 
 async function changeUserRole(tgId, newRole) {
+  if (!canManage() || isProtectedAdmin(tgId)) return;
   const { error } = await sb.from('group_users').update({ role: newRole }).eq('tg_id', tgId);
   if (error) return alert('Ошибка смены роли: ' + error.message);
   tg.HapticFeedback?.notificationOccurred('success');
 }
 
 async function unlinkUserAccount(tgId, studentName) {
+  if (!canManage() || isProtectedAdmin(tgId)) return;
   if (!confirm(`Отвязать Telegram-аккаунт от «${studentName}»? При следующем входе студент сможет выбрать своё ФИО заново.`)) return;
   const { error } = await sb.from('group_users').delete().eq('tg_id', tgId);
   if (error) return alert('Ошибка отвязки: ' + error.message);
@@ -576,6 +633,7 @@ function renderNews() {
 }
 
 async function addNews() {
+  if (!canManage()) return;
   const title = document.getElementById('n-title').value.trim();
   const body = document.getElementById('n-body').value.trim();
   if (!title || !body) return alert('Заполните заголовок и текст');
@@ -635,6 +693,7 @@ function renderGrades() {
 }
 
 async function addGrade() {
+  if (!canManage()) return;
   const student_name = document.getElementById('g-stud').value;
   const subject = document.getElementById('g-subj').value;
   const grade = document.getElementById('g-val').value;
@@ -673,6 +732,7 @@ function renderTasks() {
 }
 
 async function addTask() {
+  if (!canManage()) return;
   const subject = document.getElementById('t-subj').value;
   const description = document.getElementById('t-desc').value.trim();
   const deadline = document.getElementById('t-date').value || null;
@@ -812,6 +872,7 @@ function swAdmin(id, btn) {
 }
 
 async function delRow(tbl, id, cb) {
+  if (!canManage()) return;
   if (!confirm('Удалить запись?')) return;
   await sb.from(tbl).delete().eq('id', id);
   cb();
