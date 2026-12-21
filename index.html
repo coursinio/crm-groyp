@@ -398,7 +398,8 @@
 
   async function loadSchedule(force) {
     const container = document.getElementById('sched-list');
-    if (!SCHEDULE_CSV_URL || SCHEDULE_CSV_URL.includes('https://docs.google.com/spreadsheets/d/e/2PACX-1vT9N2rOd1gHhekya0Tx3Vux_bmrET59GhkSQPj_9nUyWnvAgkQdYznup8wPi-r1qpTm-1HfJzdoJ6WP/pub?gid=1509164901&single=true&output=csv')) {
+    if (!SCHEDULE_CSV_URL || SCHEDULE_CSV_URL.includes('ВСТАВЬТЕ_СЮДА')) {
+{
       container.innerHTML = '<div class="card">Не указана ссылка SCHEDULE_CSV_URL в настройках кода.</div>';
       return;
     }
