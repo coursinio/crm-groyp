@@ -316,7 +316,8 @@
     .teacher-part {
       padding: 6px 8px;
       font-size: 12px;
-      color: var(--ngok-muted);
+      color: var(--ngok-primary-light);
+      font-weight: 500;
       line-height: 1.25;
     }
 
@@ -677,7 +678,7 @@
   }
 
   // ==========================================
-  // 1. GOOGLE ТАБЛИЦЫ (5 КАНАЛОВ ЗАГРУЗКИ + КЭШ В БРАУЗЕРЕ)
+  // 1. GOOGLE ТАБЛИЦЫ (УМНЫЙ ПАРСЕР + ПРЕПОДАВАТЕЛИ)
   // ==========================================
   function cleanText(str) {
     if (!str) return '';
@@ -692,7 +693,13 @@
     return /^\d{1,2}$/.test(str);
   }
 
-  async function fetchWithTimeout(resource, timeoutMs = 6000) {
+  function isSubjectLike(str) {
+    if (!str) return false;
+    return /\((Лек|Пр|Лаб|Сем|Экз|Зач|Конс|Диф)\)/i.test(str) ||
+           /практика|подготовка|обеспечение|делопроизводство|право|психология|культура|история|язык|техника|грамотность|производство/i.test(str);
+  }
+
+  async function fetchWithTimeout(resource, timeoutMs = 6500) {
     const controller = new AbortController();
     const id = setTimeout(() => controller.abort(), timeoutMs);
     try {
@@ -748,47 +755,68 @@
       const c3 = r[3] || '';
       const c4 = r[4] || '';
 
-      if (isPairNum(c1)) {
-        const pairNum = c1;
-        const subject = cleanText(c2);
-        let time = PAIR_TIMES[pairNum] || '';
-        let teacher = '';
-        let room = cleanText(c4);
-
-        const nextRow = (i + 1 < rows.length) ? rows[i + 1].map(c => cleanText(c)) : null;
-        if (nextRow && isTimeStr(nextRow[1]) && (!nextRow[0] || nextRow[0] === currentDay)) {
-          time = nextRow[1];
-          teacher = cleanText(nextRow[2]);
-          if (!room && nextRow[4]) room = cleanText(nextRow[4]);
-          i++;
-        }
-
-        result.push({ day: currentDay, pairNum, time, subject, teacher, room });
+      // Режим А: В таблице сразу 5 готовых колонок (День | Номер пары | Дисциплина | Преподаватель | Ауд.)
+      if (isPairNum(c1) && c3 && !isTimeStr(c3) && c3 !== c2) {
+        result.push({
+          day: currentDay,
+          pairNum: c1,
+          time: PAIR_TIMES[c1] || '',
+          subject: c2,
+          teacher: c3,
+          room: c4
+        });
         continue;
       }
 
+      // Режим Б: Номер пары в c1, а предмет и преподаватель идут подряд в соседних строках
+      if (isPairNum(c1)) {
+        const pairNum = c1;
+        const val = c2;
+        const time = PAIR_TIMES[pairNum] || '';
+        const room = c4;
+
+        // Если текущая строка похожа на предмет, проверяем следующую строку на преподавателя
+        if (isSubjectLike(val)) {
+          let teacher = '';
+          const nextRow = (i + 1 < rows.length) ? rows[i + 1].map(c => cleanText(c)) : null;
+          if (nextRow && nextRow[2] && !isSubjectLike(nextRow[2])) {
+            teacher = nextRow[2];
+            i++; // пропускаем использованную строку преподавателя
+          }
+          result.push({ day: currentDay, pairNum, time, subject: val, teacher, room });
+          continue;
+        }
+
+        // Если вдруг предмет и преподаватель оказались в одной строке без разбиения
+        if (val) {
+          result.push({ day: currentDay, pairNum, time, subject: val, teacher: c3, room });
+        }
+        continue;
+      }
+
+      // Режим В: Строка со временем в c1
       if (isTimeStr(c1)) {
         const nextRow = (i + 1 < rows.length) ? rows[i + 1].map(c => cleanText(c)) : null;
         if (nextRow && isPairNum(nextRow[1]) && (!nextRow[0] || nextRow[0] === currentDay)) {
           const pairNum = nextRow[1];
           const time = c1;
-          const subject = cleanText(nextRow[2]);
-          const teacher = cleanText(c2);
-          const room = cleanText(nextRow[4] || c4);
+          const subject = nextRow[2];
+          const teacher = c2;
+          const room = nextRow[4] || c4;
 
           result.push({ day: currentDay, pairNum, time, subject, teacher, room });
           i++;
           continue;
         } else {
-          let subj = cleanText(c3);
+          let subj = c3;
           if (subj.startsWith('(') && subj.endsWith(')')) subj = subj.slice(1, -1).trim();
           result.push({
             day: currentDay,
             pairNum: '—',
             time: c1,
             subject: subj,
-            teacher: cleanText(c2),
-            room: cleanText(c4)
+            teacher: c2,
+            room: c4
           });
         }
       }
@@ -815,8 +843,7 @@
     const container = document.getElementById('schedule-container');
     const statusBar = document.getElementById('schedule-status');
 
-    // Мгновенно показываем сохранённую копию из памяти телефона/ПК, если она есть
-    const cached = localStorage.getItem('ngok_schedule_cache');
+    const cached = localStorage.getItem('ngok_schedule_cache_v2');
     if (cached && !isManual) {
       try {
         scheduleData = JSON.parse(cached);
@@ -837,7 +864,7 @@
 
       if (parsed.length > 0) {
         scheduleData = parsed;
-        localStorage.setItem('ngok_schedule_cache', JSON.stringify(scheduleData));
+        localStorage.setItem('ngok_schedule_cache_v2', JSON.stringify(scheduleData));
         updateDayFilterAndRender();
         const now = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
         statusBar.textContent = `Актуально на ${now}`;
@@ -848,7 +875,7 @@
       if (scheduleData.length > 0) {
         statusBar.textContent = 'Показана сохранённая копия (нет ответа от Google)';
       } else {
-        container.innerHTML = '<div class="empty">Не удалось загрузить таблицу. Проверьте интернет или VPN и нажмите «🔄».</div>';
+        container.innerHTML = '<div class="empty">Не удалось загрузить таблицу. Проверьте интернет и нажмите «🔄».</div>';
       }
     }
   }
