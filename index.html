@@ -3,137 +3,253 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Журнал</title>
+  <title>CRM Старосты</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: var(--tg-theme-bg-color, #ffffff);
-      --text: var(--tg-theme-text-color, #222222);
-      --hint: var(--tg-theme-hint-color, #888888);
-      --btn: var(--tg-theme-button-color, #3390ec);
+      --secondary-bg: var(--tg-theme-secondary-bg-color, #f4f4f5);
+      --text: var(--tg-theme-text-color, #18181b);
+      --hint: var(--tg-theme-hint-color, #71717a);
+      --btn: var(--tg-theme-button-color, #2563eb);
       --btn-text: var(--tg-theme-button-text-color, #ffffff);
-      --sec-bg: var(--tg-theme-secondary-bg-color, #f4f4f5);
+      --border: rgba(128, 128, 128, 0.2);
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
-    body { margin: 0; padding: 12px 12px 75px; background: var(--bg); color: var(--text); }
-    
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .role-badge { font-size: 12px; padding: 4px 8px; border-radius: 6px; background: var(--btn); color: var(--btn-text); cursor: pointer; display: none; }
-    .sync-status { font-size: 11px; color: var(--hint); margin-left: 8px; }
-    
-    .tabs { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: var(--sec-bg); border-top: 1px solid rgba(0,0,0,0.1); z-index: 100; }
-    .tab { flex: 1; padding: 12px 2px; text-align: center; font-size: 11px; color: var(--hint); cursor: pointer; }
-    .tab.active { color: var(--btn); font-weight: bold; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+
+    header {
+      padding: 16px;
+      background: var(--secondary-bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 10;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    header h1 { font-size: 18px; font-weight: 700; }
+    .role-badge {
+      font-size: 12px; padding: 4px 10px; border-radius: 12px;
+      background: var(--btn); color: var(--btn-text); font-weight: 600;
+    }
+
+    .container { padding: 16px; max-width: 600px; margin: 0 auto; }
     .section { display: none; }
     .section.active { display: block; }
 
-    .card { background: var(--sec-bg); padding: 12px; border-radius: 10px; margin-bottom: 10px; }
-    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.05); gap: 6px; }
-    .row:last-child { border-bottom: none; }
-    .student-name { font-size: 13px; line-height: 1.25; flex: 1; }
-    
-    .status-group { display: flex; gap: 4px; flex-shrink: 0; }
-    .st-btn { border: 1px solid var(--hint); background: transparent; color: var(--text); padding: 5px 7px; border-radius: 6px; font-size: 11px; cursor: pointer; white-space: nowrap; }
-    .st-btn.active-present { background: #34c759; color: #fff; border-color: #34c759; }
-    .st-btn.active-absent { background: #ff3b30; color: #fff; border-color: #ff3b30; }
-    .st-btn.active-late { background: #ff9500; color: #fff; border-color: #ff9500; }
+    .card {
+      background: var(--secondary-bg);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .card-title { font-weight: 600; font-size: 15px; }
+    .card-meta { font-size: 12px; color: var(--hint); margin-bottom: 6px; }
+    .card-body { font-size: 14px; line-height: 1.4; white-space: pre-wrap; }
 
-    select, input, button.action-btn { width: 100%; padding: 10px; margin-bottom: 8px; border-radius: 8px; border: 1px solid var(--hint); background: var(--bg); color: var(--text); font-size: 14px; }
-    button.action-btn { background: var(--btn); color: var(--btn-text); border: none; font-weight: bold; cursor: pointer; }
-    .grade-pill { display: inline-block; padding: 2px 7px; border-radius: 10px; background: var(--btn); color: var(--btn-text); font-weight: bold; margin: 2px 0 2px 4px; font-size: 11px; }
-    .admin-only { display: none; }
-    .del-btn { float: right; color: #ff3b30; font-size: 12px; cursor: pointer; padding: 2px 6px; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 13px; color: var(--hint); margin-bottom: 4px; }
+    select, input, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 14px; outline: none;
+    }
+    textarea { resize: vertical; min-height: 70px; }
 
-    .sched-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; color: var(--hint); }
-    .sched-time { font-weight: bold; color: var(--btn); }
-    .sched-subj { font-size: 15px; font-weight: bold; margin-bottom: 6px; }
-    .sched-room { font-size: 13px; color: var(--text); }
-    .online-btn { display: inline-block; margin-top: 6px; padding: 8px 12px; background: var(--btn); color: var(--btn-text); text-decoration: none; border-radius: 8px; font-size: 13px; font-weight: bold; }
-    .link-edit-btn { display: inline-block; margin-top: 6px; margin-left: 6px; padding: 7px 10px; border: 1px solid var(--hint); border-radius: 8px; font-size: 12px; cursor: pointer; background: transparent; color: var(--text); }
+    button.primary {
+      width: 100%; padding: 12px; border: none; border-radius: 10px;
+      background: var(--btn); color: var(--btn-text);
+      font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    button.primary:disabled { opacity: 0.6; }
+    button.delete-btn {
+      background: none; border: none; color: var(--danger);
+      font-size: 12px; cursor: pointer; padding: 2px 6px; margin-top: 8px;
+    }
+
+    .grade-pill {
+      padding: 4px 10px; border-radius: 8px; font-weight: 700; font-size: 14px;
+      background: var(--btn); color: var(--btn-text); white-space: nowrap;
+    }
+    .urgent-tag {
+      display: inline-block; background: var(--danger); color: #fff;
+      font-size: 11px; padding: 2px 6px; border-radius: 6px; font-weight: 600;
+    }
+
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--secondary-bg); font-weight: 600; }
+
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--secondary-bg); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 8px 4px;
+      z-index: 20;
+    }
+    nav button {
+      background: none; border: none; color: var(--hint);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; cursor: pointer; flex: 1;
+    }
+    nav button.active { color: var(--btn); font-weight: 600; }
+    nav span.icon { font-size: 18px; }
+
+    .filter-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .empty { text-align: center; color: var(--hint); padding: 24px 0; font-size: 14px; }
   </style>
 </head>
 <body>
 
-  <div class="header">
-    <div>
-      <strong id="page-title">Посещаемость</strong>
-      <span class="sync-status" id="sync-status">Загрузка...</span>
-    </div>
-    <span class="role-badge" onclick="toggleRole()" id="role-btn">Режим: Админ</span>
-  </div>
+<header>
+  <h1 id="page-title">Расписание</h1>
+  <span class="role-badge" id="role-badge">Загрузка...</span>
+</header>
 
-  <!-- 1. ПОСЕЩАЕМОСТЬ -->
-  <div id="sec-att" class="section active">
+<div class="container">
+
+  <!-- 1. РАСПИСАНИЕ (GOOGLE ТАБЛИЦЫ) -->
+  <div id="sec-schedule" class="section active">
     <div class="card">
-      <input type="date" id="att-date" onchange="renderAttendance()">
-      <select id="att-subject" onchange="renderAttendance()"></select>
+      <div class="card-meta">Синхронизация с Google Таблицей группы</div>
+      <button class="primary" onclick="loadSchedule()" style="margin-top:6px;">🔄 Обновить расписание</button>
     </div>
-    <div class="card" id="att-list"></div>
+    <div id="schedule-container" class="table-wrap">
+      <div class="empty">Загрузка расписания...</div>
+    </div>
   </div>
 
   <!-- 2. ОЦЕНКИ -->
   <div id="sec-grades" class="section">
-    <div class="card">
-      <select id="grade-subject" onchange="renderGrades()"></select>
+    <div id="admin-grade-form" class="card admin-only" style="display:none;">
+      <div class="card-title" style="margin-bottom:10px;">➕ Выставить оценку</div>
+      <div class="form-group">
+        <label>Студент</label>
+        <select id="grade-student"></select>
+      </div>
+      <div class="form-group">
+        <label>Предмет</label>
+        <select id="grade-subject"></select>
+      </div>
+      <div class="form-group">
+        <label>Оценка / Статус</label>
+        <select id="grade-value">
+          <option value="5">5 (9+)</option>
+          <option value="4">4 (7-8)</option>
+          <option value="3">3 (4-6)</option>
+          <option value="2">2 (1-3)</option>
+          <option value="Зачёт">Зачёт</option>
+          <option value="Незачёт">Незачёт</option>
+          <option value="Н">Н (Неявка)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Комментарий (дата, тема работы)</label>
+        <input type="text" id="grade-comment" placeholder="Например: Семинар 12.12">
+      </div>
+      <button class="primary" onclick="addGrade()">Сохранить оценку</button>
     </div>
-    <div class="card" id="grades-list"></div>
-  </div>
 
-  <!-- 3. ДОМАШНЕЕ ЗАДАНИЕ -->
-  <div id="sec-hw" class="section">
-    <div class="card admin-only">
-      <select id="hw-subj"></select>
-      <input type="text" id="hw-text" placeholder="Что задали...">
-      <button class="action-btn" onclick="addTask('hw')">Новое домашнее задание</button>
-    </div>
-    <div id="hw-list"></div>
-  </div>
-
-  <!-- 4. ДЕДЛАЙНЫ -->
-  <div id="sec-deadlines" class="section">
-    <div class="card admin-only">
-      <input type="text" id="dl-title" placeholder="Название (напр. Сдать доклад)">
-      <input type="date" id="dl-date">
-      <button class="action-btn" onclick="addTask('dl')">Новый дедлайн</button>
-    </div>
-    <div id="dl-list"></div>
-  </div>
-
-  <!-- 5. РАСПИСАНИЕ -->
-  <div id="sec-schedule" class="section">
-    <div class="card">
-      <select id="sched-day-filter" onchange="renderSchedule()">
-        <option value="ALL">Актуальное расписание</option>
+    <div class="filter-row">
+      <select id="filter-grade-student" onchange="renderGrades()">
+        <option value="">Все студенты</option>
       </select>
-      <button class="action-btn" onclick="loadSchedule(true)" style="margin-bottom:0;">Обновить таблицу</button>
+      <select id="filter-grade-subject" onchange="renderGrades()">
+        <option value="">Все предметы</option>
+      </select>
     </div>
-    <div id="sched-list">
-      <div class="card">Жди, гружу...</div>
-    </div>
+    <div id="grades-list"></div>
   </div>
 
-  <!-- НАВИГАЦИЯ -->
-  <div class="tabs">
-    <div class="tab active" onclick="switchTab('att', 'Посещаемость', this)">Посещаемость</div>
-    <div class="tab" onclick="switchTab('grades', 'Оценки', this)">Оценки</div>
-    <div class="tab" onclick="switchTab('hw', 'Домашка', this)">Домашние задания</div>
-    <div class="tab" onclick="switchTab('deadlines', 'Дедлайны', this)">Дедлайны</div>
-    <div class="tab" onclick="switchTab('schedule', 'Расписание', this)">Расписание</div>
+  <!-- 3. ДОМАШНИЕ ЗАДАНИЯ И ДЕДЛАЙНЫ -->
+  <div id="sec-tasks" class="section">
+    <div id="admin-task-form" class="card admin-only" style="display:none;">
+      <div class="card-title" style="margin-bottom:10px;">➕ Добавить ДЗ / Дедлайн</div>
+      <div class="form-group">
+        <label>Предмет</label>
+        <select id="task-subject"></select>
+      </div>
+      <div class="form-group">
+        <label>Задание</label>
+        <textarea id="task-desc" placeholder="Что нужно сделать..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Дедлайн (дата сдачи)</label>
+        <input type="date" id="task-deadline">
+      </div>
+      <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="task-urgent" style="width:auto;">
+        <label for="task-urgent" style="margin:0;">Срочный дедлайн 🔥</label>
+      </div>
+      <button class="primary" onclick="addTask()">Добавить задание</button>
+    </div>
+
+    <div class="filter-row">
+      <select id="filter-task-mode" onchange="renderTasks()">
+        <option value="all">Все задания и дедлайны</option>
+        <option value="urgent">Только срочные дедлайны 🔥</option>
+      </select>
+    </div>
+    <div id="tasks-list"></div>
   </div>
+
+  <!-- 4. СООБЩЕНИЯ ГРУППЕ -->
+  <div id="sec-news" class="section">
+    <div id="admin-news-form" class="card admin-only" style="display:none;">
+      <div class="card-title" style="margin-bottom:10px;">📢 Новое объявление группе</div>
+      <div class="form-group">
+        <label>Заголовок</label>
+        <input type="text" id="news-title" placeholder="Важная информация...">
+      </div>
+      <div class="form-group">
+        <label>Текст сообщения</label>
+        <textarea id="news-body" placeholder="Подробности для одногруппников..."></textarea>
+      </div>
+      <button class="primary" onclick="addNews()">Опубликовать</button>
+    </div>
+
+    <div id="news-list"></div>
+  </div>
+
+</div>
+
+<nav>
+  <button class="active" onclick="switchTab('schedule', 'Расписание', this)">
+    <span class="icon">📅</span><span>Расписание</span>
+  </button>
+  <button onclick="switchTab('grades', 'Журнал оценок', this)">
+    <span class="icon">📊</span><span>Оценки</span>
+  </button>
+  <button onclick="switchTab('tasks', 'ДЗ и Дедлайны', this)">
+    <span class="icon">📚</span><span>ДЗ / Сроки</span>
+  </button>
+  <button onclick="switchTab('news', 'Сообщения группе', this)">
+    <span class="icon">📢</span><span>Группа</span>
+  </button>
+</nav>
 
 <script>
-  const tg = window.Telegram.WebApp;
-  tg.expand();
+  // ==========================================
+  // НАСТРОЙКИ ПОДКЛЮЧЕНИЯ (ЗАПОЛНИТЕ СВОИ ДАННЫЕ)
+  // ==========================================
+  const CONFIG = {
+    SUPABASE_URL: 'https://zpdctlxczytdspktobxi.supabase.co',
+    SUPABASE_ANON_KEY: 'sb_publishable_R4xWo-ck8DsMGkgaxsNxDw_ksGRAfWC',
+    // Ссылка на CSV из Google Таблицы: Файл -> Поделиться -> Опубликовать в интернете -> Выбрать лист и формат CSV
+    GOOGLE_SHEET_CSV_URL: 'https://docs.google.com/spreadsheets/d/e/1jZUvovHmMCboLGQ2dBvy8WrGtbLOofFE-F-boWt10iM/pub?output=csv',
+    // Telegram ID старосты (узнать можно через @userinfobot). Оставьте пустым, чтобы временно дать права всем для теста
+    STAROSTA_TG_ID: ''
+  };
 
-  // ================= НАСТРОЙКИ (ВПИШИТЕ КЛЮЧ И ССЫЛКУ CSV) =================
-  const SUPABASE_URL = 'https://zpdctlxzytdspktobxi.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_R4xWo-ck8DsMGkgaxsNxDw_ksGRAfWC';
-  const SCHEDULE_CSV_URL = 'https://google.com/spreadsheets/d/e/2PACX-1vT9N2rOd1gHhekya0Tx3Vux_bmrET59GhkSQPj_9nUyWnvAgkQdYznup8wPi-r1qpTm-1HfJzdoJ6WP/pub?gid=1509164901&single=true&output=csv';
-  const ADMIN_IDS = [6245261079];
-  // =======================================================================
-
-  const students = [
+  // ==========================================
+  // ДАННЫЕ ГРУППЫ И ПРЕДМЕТОВ
+  // ==========================================
+  const STUDENTS = [
     "Абдикенов Абдулазиз Маралбекович",
     "Абдиллаев Тилек Кайратбекович",
     "Авдеева Анастасия Дмитриевна",
@@ -166,327 +282,317 @@
     "Шамаева Анастасия Евгеньевна"
   ];
 
-  const subjects = [
-    "История России",
-    "Иностранный язык",
-    "Физическая культура",
-    "Основы финансовой грамотности",
-    "Общая и социальная психология",
-    "Информационные технологии в профессиональной деятельности",
-    "Теория государства и права",
-    "Конституционное право России",
+  const SUBJECTS = [
     "Административное право",
+    "Административно-процессуальное право",
+    "Безопасность жизнедеятельности",
     "Введение в проектную деятельность",
+    "Гражданское право и гражданский процесс",
+    "Делопроизводство и режим секретности",
+    "Доказательства и доказывание: оперативно-розыскные источники и процессуальные процедуры",
+    "Иностранный язык в профессиональной деятельности",
+    "Информационные технологии в профессиональной деятельности",
+    "История России",
+    "Конституционное право России",
+    "Начальная профессиональная подготовка",
+    "Общая и социальная психология",
+    "Огневая подготовка",
+    "Основы бережливого производства",
+    "Основы финансовой грамотности",
+    "Правовые основы и механизмы соотношения ОРД и уголовного процесса",
+    "Производственная практика (по профилю специальности)",
+    "Специальная техника",
+    "Тактико-психологическое обеспечение принятия решений в оперативно-процессуальной деятельности",
     "Тактико-специальная подготовка",
-    "Делопроизводство и режим секретности"
-  ];
+    "Теория государства и права",
+    "Учебная практика (по профилю специальности)",
+    "Физическая культура / Адаптивная физическая культура"
+  ].sort((a, b) => a.localeCompare(b, 'ru'));
 
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  // ==========================================
+  // ИНИЦИАЛИЗАЦИЯ TELEGRAM И SUPABASE
+  // ==========================================
+  const tg = window.Telegram.WebApp;
+  tg.expand();
+  tg.ready();
 
-  const currentUserId = tg.initDataUnsafe?.user?.id;
-  const canEdit = ADMIN_IDS.includes(currentUserId);
-  let isAdmin = canEdit;
+  const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
 
-  if (canEdit) {
-    document.getElementById('role-btn').style.display = 'inline-block';
-    document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'block');
-  }
+  let isAdmin = false;
+  let allGrades = [];
+  let allTasks = [];
+  let allNews = [];
 
-  ['att-subject', 'grade-subject', 'hw-subj'].forEach(id => {
-    const sel = document.getElementById(id);
-    sel.innerHTML = subjects.map(s => `<option value="${s}">${s}</option>`).join('');
-  });
+  function initApp() {
+    const user = tg.initDataUnsafe?.user;
+    const userId = user ? String(user.id) : '';
 
-  let db = { attendance: {}, grades: {}, hw: [], dl: [], customLinks: {} };
-  let scheduleRows = [];
-  document.getElementById('att-date').valueAsDate = new Date();
-
-  async function loadDB() {
-    document.getElementById('sync-status').innerText = 'Синхронизация...';
-    const { data, error } = await sb.from('crm_store').select('data').eq('id', 1).single();
-    if (data && data.data) {
-      db = { attendance: {}, grades: {}, hw: [], dl: [], customLinks: {}, ...data.data };
-      document.getElementById('sync-status').innerText = 'в сети';
+    if (!CONFIG.STAROSTA_TG_ID || userId === String(CONFIG.STAROSTA_TG_ID)) {
+      isAdmin = true;
+      document.getElementById('role-badge').textContent = 'Староста';
+      document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'block');
     } else {
-      document.getElementById('sync-status').innerText = 'Ошибка сети';
+      document.getElementById('role-badge').textContent = user?.first_name || 'Студент';
     }
-    renderAll();
+
+    populateSelect('grade-student', STUDENTS);
+    populateSelect('filter-grade-student', STUDENTS, true);
+    populateSelect('grade-subject', SUBJECTS);
+    populateSelect('filter-grade-subject', SUBJECTS, true);
+    populateSelect('task-subject', SUBJECTS);
+
+    loadSchedule();
+    loadGrades();
+    loadTasks();
+    loadNews();
   }
 
-  async function saveDB() {
-    document.getElementById('sync-status').innerText = 'Сохраняю...';
-    const { error } = await sb.from('crm_store').update({ data: db }).eq('id', 1);
-    document.getElementById('sync-status').innerText = error ? 'Ошибка' : 'Сохранил';
-  }
-
-  function renderAll() {
-    renderAttendance();
-    renderGrades();
-    renderTasks();
-    renderSchedule();
-  }
-
-  function toggleRole() {
-    if (!canEdit) return;
-    isAdmin = !isAdmin;
-    document.getElementById('role-btn').innerText = isAdmin ? "Режим: Админ" : "Режим: Учащийся";
-    document.querySelectorAll('.admin-only').forEach(el => el.style.display = isAdmin ? 'block' : 'none');
-    renderAll();
-  }
-
-  function switchTab(id, title, el) {
-    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.getElementById('sec-' + id).classList.add('active');
-    el.classList.add('active');
-    document.getElementById('page-title').innerText = title;
-    if (id === 'schedule' && scheduleRows.length === 0) {
-      loadSchedule(false);
-    }
-  }
-
-  function renderAttendance() {
-    const key = document.getElementById('att-date').value + '_' + document.getElementById('att-subject').value;
-    const dayData = db.attendance[key] || {};
-    const container = document.getElementById('att-list');
-    container.innerHTML = '';
-
-    students.forEach((st, idx) => {
-      const status = dayData[st] || '';
-      const row = document.createElement('div');
-      row.className = 'row';
-      
-      let controls = '';
-      if (isAdmin) {
-        controls = `
-          <div class="status-group">
-            <button class="st-btn ${status==='present'?'active-present':''}" onclick="setAtt('${key}','${st}','present')">Был</button>
-            <button class="st-btn ${status==='late'?'active-late':''}" onclick="setAtt('${key}','${st}','late')">Опозд</button>
-            <button class="st-btn ${status==='absent'?'active-absent':''}" onclick="setAtt('${key}','${st}','absent')">Н</button>
-          </div>`;
-      } else {
-        const labels = { present: '✅ Был', late: '⚠️ Опоздал', absent: '❌ Н', '': '—' };
-        controls = `<span style="font-size:12px;">${labels[status]}</span>`;
-      }
-      row.innerHTML = `<div class="student-name">${idx + 1}. ${st}</div>${controls}`;
-      container.appendChild(row);
+  function populateSelect(id, items, keepFirst = false) {
+    const sel = document.getElementById(id);
+    if (!keepFirst) sel.innerHTML = '';
+    items.forEach(item => {
+      const opt = document.createElement('option');
+      opt.value = item;
+      opt.textContent = item;
+      sel.appendChild(opt);
     });
   }
 
-  function setAtt(key, student, status) {
-    if (!db.attendance[key]) db.attendance[key] = {};
-    db.attendance[key][student] = (db.attendance[key][student] === status) ? '' : status;
-    renderAttendance();
-    saveDB();
+  function switchTab(tabId, title, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('sec-' + tabId).classList.add('active');
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('page-title').textContent = title;
+  }
+
+  // ==========================================
+  // 1. GOOGLE ТАБЛИЦЫ (РАСПИСАНИЕ)
+  // ==========================================
+  async function loadSchedule() {
+    const container = document.getElementById('schedule-container');
+    if (CONFIG.GOOGLE_SHEET_CSV_URL.includes('ВАШ_ID')) {
+      container.innerHTML = '<div class="empty">Укажите ссылку GOOGLE_SHEET_CSV_URL в коде</div>';
+      return;
+    }
+    try {
+      const res = await fetch(CONFIG.GOOGLE_SHEET_CSV_URL);
+      const csvText = await res.text();
+      const rows = parseCSV(csvText);
+      if (!rows.length) {
+        container.innerHTML = '<div class="empty">Таблица пуста</div>';
+        return;
+      }
+      let html = '<table><thead><tr>';
+      rows[0].forEach(h => html += `<th>${escapeHtml(h)}</th>`);
+      html += '</tr></thead><tbody>';
+      for (let i = 1; i < rows.length; i++) {
+        if (rows[i].every(cell => !cell.trim())) continue;
+        html += '<tr>';
+        rows[i].forEach(cell => html += `<td>${escapeHtml(cell)}</td>`);
+        html += '</tr>';
+      }
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    } catch (e) {
+      container.innerHTML = '<div class="empty">Ошибка загрузки Google Таблицы. Проверьте публикацию в CSV.</div>';
+    }
+  }
+
+  function parseCSV(str) {
+    const arr = [];
+    let quote = false;
+    for (let row = 0, col = 0, c = 0; c < str.length; c++) {
+      let cc = str[c], nc = str[c + 1];
+      arr[row] = arr[row] || [];
+      arr[row][col] = arr[row][col] || '';
+      if (cc == '"' && quote && nc == '"') { arr[row][col] += cc; ++c; continue; }
+      if (cc == '"') { quote = !quote; continue; }
+      if (cc == ',' && !quote) { ++col; continue; }
+      if (cc == '\r' && nc == '\n' && !quote) { ++row; col = 0; ++c; continue; }
+      if (cc == '\n' && !quote) { ++row; col = 0; continue; }
+      if (cc == '\r' && !quote) { ++row; col = 0; continue; }
+      arr[row][col] += cc;
+    }
+    return arr;
+  }
+
+  // ==========================================
+  // 2. ОЦЕНКИ (SUPABASE)
+  // ==========================================
+  async function loadGrades() {
+    const { data, error } = await sb.from('grades').select('*').order('created_at', { ascending: false });
+    if (!error) {
+      allGrades = data || [];
+      renderGrades();
+    }
   }
 
   function renderGrades() {
-    const subj = document.getElementById('grade-subject').value;
-    const subjData = db.grades[subj] || {};
-    const container = document.getElementById('grades-list');
-    container.innerHTML = '';
+    const stFilter = document.getElementById('filter-grade-student').value;
+    const subFilter = document.getElementById('filter-grade-subject').value;
+    const list = document.getElementById('grades-list');
 
-    students.forEach((st, idx) => {
-      const stGrades = subjData[st] || [];
-      const pills = stGrades.map((g, gIdx) => 
-        `<span class="grade-pill" ${isAdmin ? `onclick="removeGrade('${subj}','${st}',${gIdx})"` : ''}>${g}</span>`
-      ).join('');
-      const addBtn = isAdmin ? `<button class="st-btn" onclick="addGrade('${subj}','${st}')">+ Оценка</button>` : '';
-      
-      const row = document.createElement('div');
-      row.className = 'row';
-      row.innerHTML = `<div class="student-name">${idx + 1}. ${st} ${pills}</div>${addBtn}`;
-      container.appendChild(row);
-    });
-  }
+    const filtered = allGrades.filter(g =>
+      (!stFilter || g.student_name === stFilter) &&
+      (!subFilter || g.subject === subFilter)
+    );
 
-  function addGrade(subj, student) {
-    const val = prompt(`Оценка для ${student} (Напиши оценку):`);
-    if (val && val.trim() !== '') {
-      if (!db.grades[subj]) db.grades[subj] = {};
-      if (!db.grades[subj][student]) db.grades[subj][student] = [];
-      db.grades[subj][student].push(val.trim());
-      renderGrades();
-      saveDB();
+    if (!filtered.length) {
+      list.innerHTML = '<div class="empty">Оценок пока нет</div>';
+      return;
     }
+
+    list.innerHTML = filtered.map(g => `
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">${escapeHtml(g.student_name)}</div>
+            <div class="card-meta">${escapeHtml(g.subject)}</div>
+          </div>
+          <span class="grade-pill">${escapeHtml(g.grade)}</span>
+        </div>
+        ${g.comment ? `<div class="card-body">${escapeHtml(g.comment)}</div>` : ''}
+        ${isAdmin ? `<button class="delete-btn" onclick="deleteRow('grades', ${g.id}, loadGrades)">Удалить</button>` : ''}
+      </div>
+    `).join('');
   }
 
-  function removeGrade(subj, student, gIdx) {
-    if (confirm(`Удалить оценку "${db.grades[subj][student][gIdx]}" у ${student}?`)) {
-      db.grades[subj][student].splice(gIdx, 1);
-      renderGrades();
-      saveDB();
-    }
-  }
+  async function addGrade() {
+    const student_name = document.getElementById('grade-student').value;
+    const subject = document.getElementById('grade-subject').value;
+    const grade = document.getElementById('grade-value').value;
+    const comment = document.getElementById('grade-comment').value.trim();
 
-  function addTask(type) {
-    if (type === 'hw') {
-      const subj = document.getElementById('hw-subj').value;
-      const text = document.getElementById('hw-text').value;
-      if (!subj || !text) return;
-      db.hw.unshift({ subj, text });
-      document.getElementById('hw-text').value = '';
+    const { error } = await sb.from('grades').insert([{ student_name, subject, grade, comment }]);
+    if (!error) {
+      document.getElementById('grade-comment').value = '';
+      tg.HapticFeedback?.notificationOccurred('success');
+      loadGrades();
     } else {
-      const title = document.getElementById('dl-title').value;
-      const date = document.getElementById('dl-date').value;
-      if (!title || !date) return;
-      db.dl.unshift({ title, date });
-      document.getElementById('dl-title').value = '';
+      alert('Ошибка сохранения: ' + error.message);
     }
-    renderTasks();
-    saveDB();
   }
 
-  function deleteTask(type, index) {
-    if (confirm('Удалить домашнюю работу?')) {
-      db[type].splice(index, 1);
+  // ==========================================
+  // 3. ДЗ И ДЕДЛАЙНЫ (SUPABASE)
+  // ==========================================
+  async function loadTasks() {
+    const { data, error } = await sb.from('tasks').select('*').order('deadline', { ascending: true });
+    if (!error) {
+      allTasks = data || [];
       renderTasks();
-      saveDB();
     }
   }
 
   function renderTasks() {
-    document.getElementById('hw-list').innerHTML = (db.hw || []).map((item, idx) => 
-      `<div class="card">
-        ${isAdmin ? `<span class="del-btn" onclick="deleteTask('hw', ${idx})">✕</span>` : ''}
-        <strong>${item.subj}</strong><br><small>${item.text}</small>
-      </div>`
-    ).join('');
-    
-    document.getElementById('dl-list').innerHTML = (db.dl || []).map((item, idx) => 
-      `<div class="card">
-        ${isAdmin ? `<span class="del-btn" onclick="deleteTask('dl', ${idx})">✕</span>` : ''}
-        <strong>${item.title}</strong><br><small>Срок до: ${item.date}</small>
-      </div>`
-    ).join('');
-  }
+    const mode = document.getElementById('filter-task-mode').value;
+    const list = document.getElementById('tasks-list');
+    const filtered = mode === 'urgent' ? allTasks.filter(t => t.is_urgent) : allTasks;
 
-  // --- ЛОГИКА РАСПИСАНИЯ ИЗ GOOGLE ТАБЛИЦ ---
-  function parseCSV(text) {
-    const rows = [];
-    let row = [];
-    let col = '';
-    let inQuotes = false;
-    for (let i = 0; i < text.length; i++) {
-      const c = text[i];
-      if (c === '"') {
-        if (inQuotes && text[i + 1] === '"') {
-          col += '"';
-          i++;
-        } else {
-          inQuotes = !inQuotes;
-        }
-      } else if (c === ',' && !inQuotes) {
-        row.push(col.trim());
-        col = '';
-      } else if ((c === '\n' || c === '\r') && !inQuotes) {
-        if (c === '\r' && text[i + 1] === '\n') i++;
-        row.push(col.trim());
-        if (row.some(cell => cell !== '')) rows.push(row);
-        row = [];
-        col = '';
-      } else {
-        col += c;
-      }
-    }
-    if (col !== '' || row.length > 0) {
-      row.push(col.trim());
-      if (row.some(cell => cell !== '')) rows.push(row);
-    }
-    return rows;
-  }
-
-  async function loadSchedule(force) {
-    const container = document.getElementById('sched-list');
-    if (!SCHEDULE_CSV_URL || SCHEDULE_CSV_URL.includes('ВСТАВЬТЕ_СЮДА')) {
-{
-      container.innerHTML = '<div class="card">Не указана ссылка SCHEDULE_CSV_URL в настройках кода.</div>';
-      return;
-    }
-    container.innerHTML = '<div class="card">Загрузка актуального расписания...</div>';
-    try {
-      const url = SCHEDULE_CSV_URL + (SCHEDULE_CSV_URL.includes('?') ? '&' : '?') + 't=' + Date.now();
-      const resp = await fetch(url);
-      const text = await resp.text();
-      const parsed = parseCSV(text);
-      
-      scheduleRows = parsed.filter(r => r.length >= 4 && r[0] && r[3] && r[0].toLowerCase() !== 'дата');
-      
-      const days = [...new Set(scheduleRows.map(r => r[0]))];
-      const sel = document.getElementById('sched-day-filter');
-      const prevVal = sel.value;
-      sel.innerHTML = '<option value="ALL">Все дни (' + days.length + ')</option>' + 
-        days.map(d => `<option value="${d}">${d}</option>`).join('');
-      if (days.includes(prevVal)) sel.value = prevVal;
-      
-      renderSchedule();
-    } catch (e) {
-      container.innerHTML = '<div class="card">Ошибка загрузки расписания. Проверьте, что лист опубликован в формате CSV.</div>';
-    }
-  }
-
-  function setCustomLink(lessonKey) {
-    const current = (db.customLinks && db.customLinks[lessonKey]) || '';
-    const link = prompt('Вставьте ссылку на онлайн-пару (оставьте пустым, чтобы удалить):', current);
-    if (link !== null) {
-      if (!db.customLinks) db.customLinks = {};
-      if (link.trim() === '') {
-        delete db.customLinks[lessonKey];
-      } else {
-        db.customLinks[lessonKey] = link.trim();
-      }
-      renderSchedule();
-      saveDB();
-    }
-  }
-
-  function renderSchedule() {
-    const container = document.getElementById('sched-list');
-    if (!scheduleRows.length) return;
-    
-    const filterDay = document.getElementById('sched-day-filter').value;
-    const filtered = filterDay === 'ALL' ? scheduleRows : scheduleRows.filter(r => r[0] === filterDay);
-    
     if (!filtered.length) {
-      container.innerHTML = '<div class="card">На выбранный день пар нет.</div>';
+      list.innerHTML = '<div class="empty">Актуальных заданий нет</div>';
       return;
     }
 
-    container.innerHTML = filtered.map(r => {
-      const day = r[0] || '';
-      const time = r[1] || '';
-      const num = r[2] ? `${r[2]} пара` : '';
-      const subj = r[3] || '';
-      const roomOrUrl = r[4] || '';
-      const lessonKey = `${day}_${num}_${subj}`.replace(/['"]/g, '');
-      
-      const manualLink = (db.customLinks && db.customLinks[lessonKey]) || '';
-      const finalLink = manualLink || (roomOrUrl.startsWith('http') ? roomOrUrl : '');
-      const roomText = !roomOrUrl.startsWith('http') && roomOrUrl ? `Аудитория: <strong>${roomOrUrl}</strong>` : '';
-
-      let actionHtml = '';
-      if (finalLink) {
-        actionHtml += `<a href="${finalLink}" target="_blank" class="online-btn">🔗 Зайти на пару</a>`;
-      }
-      if (isAdmin) {
-        actionHtml += `<button class="link-edit-btn" onclick="setCustomLink('${lessonKey}')">${finalLink ? '✏️ Изм. ссылку' : '+ Ссылка онлайн'}</button>`;
-      }
-
-      return `
-        <div class="card">
-          <div class="sched-top">
-            <span>📅 ${day}</span>
-            <span class="sched-time">${num ? num + ' • ' : ''}🕒 ${time}</span>
-          </div>
-          <div class="sched-subj">${subj}</div>
-          ${roomText ? `<div class="sched-room">${roomText}</div>` : ''}
-          <div>${actionHtml}</div>
+    list.innerHTML = filtered.map(t => `
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">${escapeHtml(t.subject)}</div>
+          ${t.is_urgent ? '<span class="urgent-tag">СРОЧНО</span>' : ''}
         </div>
-      `;
-    }).join('');
+        <div class="card-meta">Срок сдачи: ${t.deadline ? formatDate(t.deadline) : 'Без срока'}</div>
+        <div class="card-body">${escapeHtml(t.description)}</div>
+        ${isAdmin ? `<button class="delete-btn" onclick="deleteRow('tasks', ${t.id}, loadTasks)">Удалить</button>` : ''}
+      </div>
+    `).join('');
   }
-  loadDB();
-  loadSchedule(false);
+
+  async function addTask() {
+    const subject = document.getElementById('task-subject').value;
+    const description = document.getElementById('task-desc').value.trim();
+    const deadline = document.getElementById('task-deadline').value || null;
+    const is_urgent = document.getElementById('task-urgent').checked;
+
+    if (!description) return alert('Введите текст задания');
+
+    const { error } = await sb.from('tasks').insert([{ subject, description, deadline, is_urgent }]);
+    if (!error) {
+      document.getElementById('task-desc').value = '';
+      document.getElementById('task-urgent').checked = false;
+      tg.HapticFeedback?.notificationOccurred('success');
+      loadTasks();
+    } else {
+      alert('Ошибка: ' + error.message);
+    }
+  }
+
+  // ==========================================
+  // 4. СООБЩЕНИЯ ГРУППЕ (SUPABASE)
+  // ==========================================
+  async function loadNews() {
+    const { data, error } = await sb.from('announcements').select('*').order('created_at', { ascending: false });
+    if (!error) {
+      allNews = data || [];
+      renderNews();
+    }
+  }
+
+  function renderNews() {
+    const list = document.getElementById('news-list');
+    if (!allNews.length) {
+      list.innerHTML = '<div class="empty">Объявлений пока нет</div>';
+      return;
+    }
+
+    list.innerHTML = allNews.map(n => `
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">${escapeHtml(n.title)}</div>
+        </div>
+        <div class="card-meta">${new Date(n.created_at).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' })}</div>
+        <div class="card-body">${escapeHtml(n.body)}</div>
+        ${isAdmin ? `<button class="delete-btn" onclick="deleteRow('announcements', ${n.id}, loadNews)">Удалить</button>` : ''}
+      </div>
+    `).join('');
+  }
+
+  async function addNews() {
+    const title = document.getElementById('news-title').value.trim();
+    const body = document.getElementById('news-body').value.trim();
+    if (!title || !body) return alert('Заполните заголовок и текст');
+
+    const { error } = await sb.from('announcements').insert([{ title, body }]);
+    if (!error) {
+      document.getElementById('news-title').value = '';
+      document.getElementById('news-body').value = '';
+      tg.HapticFeedback?.notificationOccurred('success');
+      loadNews();
+    } else {
+      alert('Ошибка: ' + error.message);
+    }
+  }
+
+  // ==========================================
+  // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+  // ==========================================
+  async function deleteRow(table, id, callback) {
+    if (!confirm('Удалить запись?')) return;
+    const { error } = await sb.from(table).delete().eq('id', id);
+    if (!error) callback();
+  }
+
+  function formatDate(dateStr) {
+    const [y, m, d] = dateStr.split('-');
+    return `${d}.${m}.${y}`;
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+  }
+
+  initApp();
 </script>
 </body>
 </html>
