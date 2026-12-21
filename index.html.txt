@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CRM Старосты</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #ffffff);
+      --text: var(--tg-theme-text-color, #222222);
+      --hint: var(--tg-theme-hint-color, #888888);
+      --btn: var(--tg-theme-button-color, #3390ec);
+      --btn-text: var(--tg-theme-button-text-color, #ffffff);
+      --sec-bg: var(--tg-theme-secondary-bg-color, #f4f4f5);
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
+    body { margin: 0; padding: 12px 12px 70px; background: var(--bg); color: var(--text); }
+    
+    /* Шапка и переключатель ролей для теста */
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .role-badge { font-size: 12px; padding: 4px 8px; border-radius: 6px; background: var(--btn); color: var(--btn-text); cursor: pointer; }
+    
+    /* Вкладки */
+    .tabs { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: var(--sec-bg); border-top: 1px solid rgba(0,0,0,0.1); }
+    .tab { flex: 1; padding: 12px 4px; text-align: center; font-size: 12px; color: var(--hint); cursor: pointer; }
+    .tab.active { color: var(--btn); font-weight: bold; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Карточки и списки */
+    .card { background: var(--sec-bg); padding: 12px; border-radius: 10px; margin-bottom: 10px; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.05); }
+    .row:last-child { border-bottom: none; }
+    
+    /* Кнопки статусов */
+    .status-group { display: flex; gap: 4px; }
+    .st-btn { border: 1px solid var(--hint); background: transparent; color: var(--text); padding: 4px 8px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    .st-btn.active-present { background: #34c759; color: #fff; border-color: #34c759; }
+    .st-btn.active-absent { background: #ff3b30; color: #fff; border-color: #ff3b30; }
+    .st-btn.active-late { background: #ff9500; color: #fff; border-color: #ff9500; }
+
+    /* Оценки и формы */
+    select, input, button.action-btn { width: 100%; padding: 10px; margin-bottom: 8px; border-radius: 8px; border: 1px solid var(--hint); background: var(--bg); color: var(--text); }
+    button.action-btn { background: var(--btn); color: var(--btn-text); border: none; font-weight: bold; cursor: pointer; }
+    .grade-pill { display: inline-block; padding: 2px 8px; border-radius: 12px; background: var(--btn); color: var(--btn-text); font-weight: bold; margin-left: 4px; font-size: 12px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <strong id="page-title">Посещаемость</strong>
+    <span class="role-badge" onclick="toggleRole()" id="role-btn">Режим: Староста</span>
+  </div>
+
+  <!-- 1. ПОСЕЩАЕМОСТЬ -->
+  <div id="sec-att" class="section active">
+    <div class="card">
+      <input type="date" id="att-date" onchange="renderAttendance()">
+      <select id="att-subject" onchange="renderAttendance()">
+        <option value="Математика">Математика (Лекция)</option>
+        <option value="Программирование">Программирование (Практика)</option>
+        <option value="Физика">Физика (Лаб.)</option>
+      </select>
+    </div>
+    <div class="card" id="att-list"></div>
+  </div>
+
+  <!-- 2. ОЦЕНКИ -->
+  <div id="sec-grades" class="section">
+    <div class="card">
+      <select id="grade-subject" onchange="renderGrades()">
+        <option value="Математика">Математика</option>
+        <option value="Программирование">Программирование</option>
+        <option value="Физика">Физика</option>
+      </select>
+    </div>
+    <div class="card" id="grades-list"></div>
+  </div>
+
+  <!-- 3. ДОМАШНЕЕ ЗАДАНИЕ -->
+  <div id="sec-hw" class="section">
+    <div class="card admin-only">
+      <input type="text" id="hw-subj" placeholder="Предмет">
+      <input type="text" id="hw-text" placeholder="Что задали...">
+      <button class="action-btn" onclick="addTask('hw')">Добавить ДЗ</button>
+    </div>
+    <div id="hw-list"></div>
+  </div>
+
+  <!-- 4. ДЕДЛАЙНЫ -->
+  <div id="sec-deadlines" class="section">
+    <div class="card admin-only">
+      <input type="text" id="dl-title" placeholder="Название (напр. Сдать курсовую)">
+      <input type="date" id="dl-date">
+      <button class="action-btn" onclick="addTask('dl')">Добавить дедлайн</button>
+    </div>
+    <div id="dl-list"></div>
+  </div>
+
+  <!-- НАВИГАЦИЯ -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('att', 'Посещаемость', this)">Посещаемость</div>
+    <div class="tab" onclick="switchTab('grades', 'Оценки', this)">Оценки</div>
+    <div class="tab" onclick="switchTab('hw', 'Домашка', this)">ДЗ</div>
+    <div class="tab" onclick="switchTab('deadlines', 'Дедлайны', this)">Дедлайны</div>
+  </div>
+
+<script>
+  const tg = window.Telegram.WebApp;
+  tg.expand();
+
+  // Тестовые данные (позже заменим на реальный список и базу данных)
+  let isAdmin = true;
+  const students = ["Иванов Иван", "Петрова Анна", "Сидоров Алексей", "Смирнова Мария"];
+  let db = JSON.parse(localStorage.getItem('crm_data')) || {
+    attendance: {},
+    grades: {},
+    hw: [{ subj: "Математика", text: "Решить №14-20 из задачника" }],
+    dl: [{ title: "Защита лабы №3 по физике", date: "2026-12-25" }]
+  };
+
+  document.getElementById('att-date').valueAsDate = new Date();
+
+  function saveDB() {
+    localStorage.setItem('crm_data', JSON.stringify(db));
+  }
+
+  function toggleRole() {
+    isAdmin = !isAdmin;
+    document.getElementById('role-btn').innerText = isAdmin ? "Режим: Староста" : "Режим: Студент";
+    document.querySelectorAll('.admin-only').forEach(el => el.style.display = isAdmin ? 'block' : 'none');
+    renderAttendance();
+    renderGrades();
+  }
+
+  function switchTab(id, title, el) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('sec-' + id).classList.add('active');
+    el.classList.add('active');
+    document.getElementById('page-title').innerText = title;
+  }
+
+  // --- ЛОГИКА ПОСЕЩАЕМОСТИ ---
+  function renderAttendance() {
+    const key = document.getElementById('att-date').value + '_' + document.getElementById('att-subject').value;
+    const dayData = db.attendance[key] || {};
+    const container = document.getElementById('att-list');
+    container.innerHTML = '';
+
+    students.forEach(st => {
+      const status = dayData[st] || '';
+      const row = document.createElement('div');
+      row.className = 'row';
+      
+      let controls = '';
+      if (isAdmin) {
+        controls = `
+          <div class="status-group">
+            <button class="st-btn ${status==='present'?'active-present':''}" onclick="setAtt('${key}','${st}','present')">Был</button>
+            <button class="st-btn ${status==='late'?'active-late':''}" onclick="setAtt('${key}','${st}','late')">Опозд</button>
+            <button class="st-btn ${status==='absent'?'active-absent':''}" onclick="setAtt('${key}','${st}','absent')">Н</button>
+          </div>`;
+      } else {
+        const labels = { present: '✅ Был', late: '⚠️ Опоздал', absent: '❌ Н', '': '—' };
+        controls = `<span>${labels[status]}</span>`;
+      }
+      row.innerHTML = `<span>${st}</span>${controls}`;
+      container.appendChild(row);
+    });
+  }
+
+  function setAtt(key, student, status) {
+    if (!db.attendance[key]) db.attendance[key] = {};
+    db.attendance[key][student] = status;
+    saveDB();
+    renderAttendance();
+  }
+
+  // --- ЛОГИКА ОЦЕНОК ---
+  function renderGrades() {
+    const subj = document.getElementById('grade-subject').value;
+    const subjData = db.grades[subj] || {};
+    const container = document.getElementById('grades-list');
+    container.innerHTML = '';
+
+    students.forEach(st => {
+      const stGrades = subjData[st] || [];
+      const pills = stGrades.map(g => `<span class="grade-pill">${g}</span>`).join('');
+      const addBtn = isAdmin ? `<button class="st-btn" onclick="addGrade('${subj}','${st}')">+ Оценка</button>` : '';
+      
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.innerHTML = `<div>${st} ${pills}</div>${addBtn}`;
+      container.appendChild(row);
+    });
+  }
+
+  function addGrade(subj, student) {
+    const val = prompt(`Оценка для ${student} по предмету ${subj} (2-5):`);
+    if (val && ['2','3','4','5'].includes(val.trim())) {
+      if (!db.grades[subj]) db.grades[subj] = {};
+      if (!db.grades[subj][student]) db.grades[subj][student] = [];
+      db.grades[subj][student].push(val.trim());
+      saveDB();
+      renderGrades();
+    }
+  }
+
+  // --- ЛОГИКА ДЗ И ДЕДЛАЙНОВ ---
+  function addTask(type) {
+    if (type === 'hw') {
+      const subj = document.getElementById('hw-subj').value;
+      const text = document.getElementById('hw-text').value;
+      if (!subj || !text) return;
+      db.hw.unshift({ subj, text });
+      document.getElementById('hw-subj').value = '';
+      document.getElementById('hw-text').value = '';
+    } else {
+      const title = document.getElementById('dl-title').value;
+      const date = document.getElementById('dl-date').value;
+      if (!title || !date) return;
+      db.dl.unshift({ title, date });
+      document.getElementById('dl-title').value = '';
+    }
+    saveDB();
+    renderTasks();
+  }
+
+  function renderTasks() {
+    document.getElementById('hw-list').innerHTML = db.hw.map(item => 
+      `<div class="card"><strong>${item.subj}</strong><br><small>${item.text}</small></div>`
+    ).join('');
+    
+    document.getElementById('dl-list').innerHTML = db.dl.map(item => 
+      `<div class="card"><strong>${item.title}</strong><br><small>Срок до: ${item.date}</small></div>`
