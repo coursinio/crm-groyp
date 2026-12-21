@@ -1,1494 +1,831 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Наш журнал</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-app: #F1F5F9;
-      --bg-surface: #FFFFFF;
-      --bg-subtle: #F8FAFC;
-      --brand-navy: #0F172A;
-      --brand-blue: #1E3A8A;
-      --brand-crimson: #E11D48;
-      --brand-crimson-hover: #BE123C;
-      --text-main: #0F172A;
-      --text-secondary: #475569;
-      --text-muted: #94A3B8;
-      --border-light: #E2E8F0;
-      --border-strong: #CBD5E1;
-      --emerald-bg: #ECFDF5;
-      --emerald-text: #065F46;
-      --emerald-border: #A7F3D0;
-      --amber-bg: #FFFBEB;
-      --amber-text: #92400E;
-      --rose-bg: #FFF1F2;
-      --rose-text: #9F1239;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background: var(--bg-app);
-      color: var(--text-main);
-      padding-bottom: 88px;
-      line-height: 1.45;
-    }
-
-    /* TOP BAR */
-    header {
-      background: var(--brand-navy);
-      color: #FFFFFF;
-      padding: 14px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-mark {
-      background: var(--brand-crimson);
-      color: #FFFFFF;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-weight: 800;
-      font-size: 13px;
-      letter-spacing: 0.6px;
-      padding: 6px 10px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .brand-info h1 {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.2px;
-    }
-
-    .brand-info p {
-      font-size: 11px;
-      color: #94A3B8;
-      font-weight: 500;
-    }
-
-    .role-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      color: #F8FAFC;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-    }
-
-    .role-chip.is-admin {
-      background: rgba(225, 29, 72, 0.22);
-      border-color: rgba(225, 29, 72, 0.5);
-      color: #FECDD3;
-    }
-
-    /* CONTAINER & SECTIONS */
-    .container {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    .section { display: none; animation: fadeIn 0.18s ease-out; }
-    .section.active { display: block; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* CONTROLS & INPUTS */
-    .toolbar {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    select, input, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-surface);
-      color: var(--text-main);
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-
-    select:focus, input:focus, textarea:focus {
-      border-color: var(--brand-blue);
-      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
-    }
-
-    textarea { resize: vertical; min-height: 80px; }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 16px;
-      border-radius: 10px;
-      border: none;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s, transform 0.1s;
-    }
-
-    .btn:active { transform: scale(0.98); }
-
-    .btn-primary {
-      width: 100%;
-      background: var(--brand-crimson);
-      color: #FFFFFF;
-    }
-    .btn-primary:hover { background: var(--brand-crimson-hover); }
-
-    .btn-navy {
-      background: var(--brand-navy);
-      color: #FFFFFF;
-    }
-
-    .btn-icon {
-      width: 42px;
-      height: 42px;
-      padding: 0;
-      flex-shrink: 0;
-      background: var(--bg-surface);
-      color: var(--text-main);
-      border: 1px solid var(--border-strong);
-    }
-
-    .btn-ghost-danger {
-      background: transparent;
-      color: var(--brand-crimson);
-      padding: 6px 10px;
-      font-size: 12px;
-      border-radius: 8px;
-    }
-    .btn-ghost-danger:hover { background: var(--rose-bg); }
-
-    /* CARDS */
-    .card {
-      background: var(--bg-surface);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 12px;
-      border: 1px solid var(--border-light);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 6px;
-    }
-
-    .card-title {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .card-sub {
-      font-size: 12px;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 2px;
-    }
-
-    .card-text {
-      font-size: 14px;
-      color: var(--text-main);
-      white-space: pre-wrap;
-      margin-top: 8px;
-    }
-
-    .card-footer {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border-light);
-    }
-
-    /* SCHEDULE CARDS & TABLE */
-    .day-group {
-      background: var(--bg-surface);
-      border-radius: 14px;
-      border: 1px solid var(--border-strong);
-      overflow: hidden;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow-md);
-    }
-
-    .day-header {
-      background: var(--emerald-bg);
-      color: var(--emerald-text);
-      border-bottom: 1px solid var(--emerald-border);
-      padding: 10px 14px;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .lesson-row {
-      display: grid;
-      grid-template-columns: 76px 1fr 84px;
-      border-bottom: 1px solid var(--border-light);
-      align-items: stretch;
-    }
-    .lesson-row:last-child { border-bottom: none; }
-
-    .lesson-time-col {
-      background: var(--bg-subtle);
-      border-right: 1px solid var(--border-light);
-      padding: 10px 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-    }
-
-    .lesson-num {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--brand-navy);
-    }
-
-    .lesson-hours {
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-top: 3px;
-      white-space: nowrap;
-    }
-
-    .lesson-info-col {
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 4px;
-    }
-
-    .lesson-subject {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-main);
-      line-height: 1.35;
-    }
-
-    .lesson-teacher {
-      font-size: 12px;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .lesson-room-col {
-      border-left: 1px solid var(--border-light);
-      padding: 8px 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 4px;
-    }
-
-    .room-badge {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--brand-navy);
-    }
-
-    .online-link-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      background: var(--brand-blue);
-      color: #FFFFFF;
-      text-decoration: none;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 6px 8px;
-      border-radius: 8px;
-      width: 100%;
-      transition: opacity 0.15s;
-    }
-    .online-link-btn:hover { opacity: 0.9; }
-
-    /* GRADES & BADGES */
-    .score-badge {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-weight: 800;
-      font-size: 13px;
-      padding: 5px 10px;
-      border-radius: 8px;
-      white-space: nowrap;
-    }
-    .score-high { background: var(--emerald-bg); color: var(--emerald-text); border: 1px solid var(--emerald-border); }
-    .score-mid { background: var(--amber-bg); color: var(--amber-text); border: 1px solid #FDE68A; }
-    .score-low { background: var(--rose-bg); color: var(--rose-text); border: 1px solid #FECDD3; }
-
-    .urgent-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--rose-bg);
-      color: var(--brand-crimson);
-      border: 1px solid #FECDD3;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
-
-    /* ADMIN PANEL */
-    .admin-stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .stat-box {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-light);
-      border-radius: 12px;
-      padding: 12px 10px;
-      text-align: center;
-    }
-
-    .stat-val {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--brand-navy);
-    }
-
-    .stat-lbl {
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    .admin-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      background: #E2E8F0;
-      padding: 4px;
-      border-radius: 12px;
-      margin-bottom: 14px;
-    }
-
-    .admin-tab-btn {
-      border: none;
-      background: transparent;
-      padding: 8px 4px;
-      border-radius: 9px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .admin-tab-btn.active {
-      background: var(--bg-surface);
-      color: var(--brand-navy);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .admin-subpanel { display: none; }
-    .admin-subpanel.active { display: block; }
-
-    .form-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-    }
-
-    .form-field { margin-bottom: 12px; }
-
-    .roster-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border-light);
-      font-size: 13px;
-    }
-    .roster-item:last-child { border-bottom: none; }
-
-    /* BOTTOM NAVIGATION */
-    nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: var(--bg-surface);
-      border-top: 1px solid var(--border-light);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 4px 12px;
-      z-index: 30;
-    }
-
-    nav button {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      flex: 1;
-      transition: color 0.15s;
-    }
-
-    nav button.active {
-      color: var(--brand-crimson);
-    }
-
-    .empty-state {
-      background: var(--bg-surface);
-      border: 1px dashed var(--border-strong);
-      border-radius: 14px;
-      padding: 32px 16px;
-      text-align: center;
-      color: var(--text-secondary);
-      font-size: 14px;
-    }
-
-    .sync-meta {
-      font-size: 11px;
-      color: var(--text-muted);
-      text-align: right;
-      margin-bottom: 8px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>НГОК • ПД-925/4</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F1F5F9;--card:#FFF;--navy:#0F172A;--blue:#1E3A8A;--red:#E11D48;--text:#0F172A;--sub:#475569;--muted:#94A3B8;--bdr:#E2E8F0;--em-bg:#ECFDF5;--em-tx:#065F46;--em-bd:#A7F3D0}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);padding-bottom:84px;overflow-x:hidden}
+header{background:var(--navy);color:#fff;padding:12px 16px;position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 12px rgba(15,23,42,.15)}
+.brand{display:flex;align-items:center;gap:10px}
+.mark{background:var(--red);font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:12px;padding:6px 9px;border-radius:8px;letter-spacing:.5px}
+.brand h1{font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700}
+.brand p{font-size:11px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff;transition:transform .2s}
+.chip.staff{background:rgba(225,29,72,.28);border:1px solid rgba(225,29,72,.5);color:#FECDD3}
+.container{max-width:660px;margin:0 auto;padding:14px}
+.sec{display:none}
+.sec.active{display:block;animation:slideUp .28s cubic-bezier(.16,1,.3,1)}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;border:1px solid var(--bdr);box-shadow:0 1px 3px rgba(15,23,42,.04);animation:popIn .24s ease-out;transition:transform .15s,box-shadow .15s}
+.card:active{transform:scale(.995)}
+.row{display:flex;gap:8px;margin-bottom:12px}
+select,input,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #CBD5E1;background:#fff;color:var(--text);font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s}
+select:focus,input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(30,58,138,.12)}
+textarea{min-height:76px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 14px;border-radius:10px;border:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:transform .12s,opacity .15s,background .15s}
+.btn:active{transform:scale(.96)}
+.btn-red{width:100%;background:var(--red);color:#fff}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-sq{width:42px;height:42px;padding:0;flex-shrink:0;background:#fff;border:1px solid #CBD5E1;color:var(--text)}
+.btn-ic{background:transparent;border:none;padding:5px;border-radius:7px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .15s}
+.btn-ic.edit{color:var(--blue)}.btn-ic.edit:hover{background:#EFF6FF}
+.btn-ic.del{color:var(--red)}.btn-ic.del:hover{background:#FFF1F2}
+.btn-del{background:transparent;color:var(--red);padding:4px 8px;font-size:12px}
+.day-box{background:#fff;border-radius:14px;border:1px solid #CBD5E1;overflow:hidden;margin-bottom:14px;box-shadow:0 3px 10px rgba(15,23,42,.05);animation:popIn .25s ease-out}
+.day-hd{background:var(--em-bg);color:var(--em-tx);border-bottom:1px solid var(--em-bd);padding:9px 14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:800;text-transform:uppercase;display:flex;justify-content:space-between}
+.l-row{display:grid;grid-template-columns:74px 1fr 82px;border-bottom:1px solid var(--bdr)}
+.l-row:last-child{border-bottom:none}
+.l-time{background:#F8FAFC;border-right:1px solid var(--bdr);padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.l-num{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:15px;color:var(--navy)}
+.l-hr{font-size:10px;font-weight:600;color:var(--sub);margin-top:2px}
+.l-info{padding:9px 11px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.l-subj{font-size:13px;font-weight:600;line-height:1.35}
+.l-teach{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:4px}
+.l-room{border-left:1px solid var(--bdr);padding:7px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
+.onl-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;background:var(--blue);color:#fff;text-decoration:none;font-size:11px;font-weight:700;padding:6px 8px;border-radius:8px;width:100%;animation:pulseBtn 2.5s infinite}
+@keyframes pulseBtn{0%,100%{box-shadow:0 0 0 0 rgba(30,58,138,.35)}50%{box-shadow:0 0 0 5px rgba(30,58,138,0)}}
+.sc{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:13px;padding:4px 9px;border-radius:8px;white-space:nowrap}
+.sc-hi{background:var(--em-bg);color:var(--em-tx)}.sc-md{background:#FFFBEB;color:#92400E}.sc-lo{background:#FFF1F2;color:#9F1239}
+.role-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;background:#EFF6FF;color:var(--blue);border:1px solid #BFDBFE}
+.urg-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;background:#FFF1F2;color:var(--red)}
+.a-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#E2E8F0;padding:4px;border-radius:12px;margin-bottom:12px}
+.a-tab{border:none;background:transparent;padding:7px 2px;border-radius:8px;font-size:10px;font-weight:700;color:var(--sub);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:all .15s}
+.a-tab.active{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.a-pan{display:none}.a-pan.active{display:block;animation:slideUp .2s ease-out}
+.r-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bdr);font-size:13px;gap:8px}
+.r-item:last-child{border-bottom:none}
+.r-acts{display:flex;align-items:center;gap:2px;flex-shrink:0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--bdr);display:flex;padding:7px 2px 11px;z-index:30}
+nav button{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;cursor:pointer;flex:1;transition:color .15s,transform .15s}
+nav button.active{color:var(--red);transform:translateY(-2px)}
+.empty{background:#fff;border:1px dashed #CBD5E1;border-radius:14px;padding:28px 14px;text-align:center;color:var(--sub);font-size:13px}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.75);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex;animation:fadeBg .2s ease}
+@keyframes fadeBg{from{opacity:0}to{opacity:1}}
+.modal-box{background:#fff;border-radius:18px;padding:20px;max-width:400px;width:100%;box-shadow:0 20px 35px rgba(0,0,0,.25);animation:popIn .25s cubic-bezier(.16,1,.3,1)}
+</style>
 </head>
 <body>
 
-<header>
-  <div class="brand-wrap">
-    <div class="brand-mark">Колледж</div>
-    <div class="brand-info">
-      <h1 id="header-title">Расписание</h1>
-      <p>Опа, журнальчик</p>
+<!-- МОДАЛЬНОЕ ОКНО ПРИВЯЗКИ АККАУНТА ТГ -->
+<div id="reg-modal" class="modal-bg">
+  <div class="modal-box">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <div class="mark">НГОК</div>
+      <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:17px;">Привязка аккаунта</h2>
+    </div>
+    <p style="font-size:13px;color:var(--sub);margin-bottom:14px;">Выберите своё ФИО из списка группы ПД-925/4. Привязка идёт по постоянному Telegram ID — при смене @username повторная регистрация не потребуется.</p>
+    <div style="margin-bottom:14px;">
+      <select id="reg-student-select"></select>
+    </div>
+    <button class="btn btn-red" onclick="registerUser()">
+      <i data-lucide="link" style="width:16px;height:16px;"></i>
+      <span>Подтвердить и войти</span>
+    </button>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ ФИО -->
+<div id="edit-stud-modal" class="modal-bg">
+  <div class="modal-box">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <div class="mark">НГОК</div>
+      <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;">Изменить ФИО студента</h2>
+    </div>
+    <p style="font-size:12px;color:var(--sub);margin-bottom:12px;">Обновится в списке группы, журнале оценок и привязанном аккаунте Telegram.</p>
+    <input type="hidden" id="edit-stud-id">
+    <input type="hidden" id="edit-stud-old">
+    <div style="margin-bottom:12px;">
+      <input id="edit-stud-new" placeholder="Фамилия Имя Отчество">
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" style="flex:1;background:#E2E8F0;color:var(--text);" onclick="closeEditStudent()">Отмена</button>
+      <button class="btn btn-red" style="flex:1;" onclick="saveEditedStudent()">Сохранить</button>
     </div>
   </div>
-  <div class="role-chip" id="role-badge">
-    <i data-lucide="user" style="width:13px;height:13px;"></i>
-    <span id="role-text">Студент</span>
+</div>
+
+<header>
+  <div class="brand">
+    <div class="mark">НГОК</div>
+    <div>
+      <h1 id="hd-title">Расписание</h1>
+      <p id="hd-sub">Группа ПД-925/4</p>
+    </div>
+  </div>
+  <div class="chip" id="role-chip">
+    <i data-lucide="user" style="width:12px;height:12px;"></i>
+    <span id="role-lbl">Студент</span>
   </div>
 </header>
 
 <div class="container">
-
   <!-- 1. РАСПИСАНИЕ -->
-  <div id="sec-schedule" class="section active">
-    <div class="toolbar">
-      <select id="filter-day" onchange="renderSchedule()">
-        <option value="">Все дни недели</option>
-      </select>
-      <button class="btn btn-icon" onclick="loadSchedule(true)" title="Обновить расписание">
-        <i data-lucide="refresh-cw" style="width:18px;height:18px;"></i>
-      </button>
+  <div id="sec-schedule" class="sec active">
+    <div class="row">
+      <select id="f-day" onchange="renderSchedule()"><option value="">Все дни недели</option></select>
+      <button class="btn btn-sq" onclick="loadSchedule(true)"><i data-lucide="refresh-cw" style="width:17px;height:17px;"></i></button>
     </div>
-    <div id="schedule-status" class="sync-meta"></div>
-    <div id="schedule-container">
-      <div class="empty-state">Загрузка расписания из таблицы...</div>
-    </div>
+    <div id="sch-box"><div class="empty">Загрузка расписания...</div></div>
   </div>
 
   <!-- 2. ОЦЕНКИ -->
-  <div id="sec-grades" class="section">
-    <div class="toolbar">
-      <select id="filter-grade-student" onchange="renderGrades()">
-        <option value="">Все студенты (30)</option>
-      </select>
-      <select id="filter-grade-subject" onchange="renderGrades()">
-        <option value="">Все дисциплины</option>
-      </select>
+  <div id="sec-grades" class="sec">
+    <div class="row">
+      <select id="f-g-stud" onchange="onStudentFilterChange()"><option value="">Все студенты</option></select>
+      <select id="f-g-subj" onchange="renderGrades()"><option value="">Все предметы</option></select>
     </div>
-    <div id="grades-list"></div>
+    <div id="g-list"></div>
   </div>
 
-  <!-- 3. ДЗ И ДЕДЛАЙНЫ -->
-  <div id="sec-tasks" class="section">
-    <div class="toolbar">
-      <select id="filter-task-mode" onchange="renderTasks()">
+  <!-- 3. ЗАДАНИЯ И ДЕДЛАЙНЫ -->
+  <div id="sec-tasks" class="sec">
+    <div class="row">
+      <select id="f-t-mode" onchange="renderTasks()">
         <option value="all">Все задания и сроки</option>
         <option value="urgent">Только срочные дедлайны</option>
       </select>
     </div>
-    <div id="tasks-list"></div>
+    <div id="t-list"></div>
   </div>
 
-  <!-- 4. ОБЪЯВЛЕНИЯ ГРУППЕ -->
-  <div id="sec-news" class="section">
-    <div id="news-list"></div>
-  </div>
+  <!-- 4. ОБЪЯВЛЕНИЯ -->
+  <div id="sec-news" class="sec"><div id="n-list"></div></div>
 
-  <!-- 5. ПАНЕЛЬ СТАРОСТЫ (АДМИН-ИНСТРУМЕНТЫ) -->
-  <div id="sec-admin" class="section">
-    <div class="admin-stats-grid">
-      <div class="stat-box">
-        <div class="stat-val" id="stat-students">30</div>
-        <div class="stat-lbl">Студентов</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-val" id="stat-grades">0</div>
-        <div class="stat-lbl">Оценок</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-val" id="stat-tasks">0</div>
-        <div class="stat-lbl">Активных ДЗ</div>
-      </div>
+  <!-- 5. ПАНЕЛЬ УПРАВЛЕНИЯ (СТАРОСТА / ЗАМ / АДМИН) -->
+  <div id="sec-admin" class="sec">
+    <div class="a-tabs">
+      <button class="a-tab active" onclick="swAdmin('grade',this)"><i data-lucide="award" style="width:15px;height:15px;"></i><span>Оценка</span></button>
+      <button class="a-tab" onclick="swAdmin('task',this)"><i data-lucide="book-plus" style="width:15px;height:15px;"></i><span>ДЗ</span></button>
+      <button class="a-tab" onclick="swAdmin('news',this)"><i data-lucide="megaphone" style="width:15px;height:15px;"></i><span>Пост</span></button>
+      <button class="a-tab" onclick="swAdmin('roster',this)"><i data-lucide="users" style="width:15px;height:15px;"></i><span>Группа</span></button>
+      <button class="a-tab" onclick="swAdmin('roles',this)"><i data-lucide="shield" style="width:15px;height:15px;"></i><span>Роли</span></button>
     </div>
 
-    <div class="admin-tabs">
-      <button class="admin-tab-btn active" onclick="switchAdminSub('grade', this)">
-        <i data-lucide="award" style="width:16px;height:16px;"></i>
-        <span>Оценка</span>
-      </button>
-      <button class="admin-tab-btn" onclick="switchAdminSub('task', this)">
-        <i data-lucide="book-plus" style="width:16px;height:16px;"></i>
-        <span>Задание</span>
-      </button>
-      <button class="admin-tab-btn" onclick="switchAdminSub('news', this)">
-        <i data-lucide="megaphone" style="width:16px;height:16px;"></i>
-        <span>Пост</span>
-      </button>
-      <button class="admin-tab-btn" onclick="switchAdminSub('tools', this)">
-        <i data-lucide="wrench" style="width:16px;height:16px;"></i>
-        <span>Утилиты</span>
-      </button>
-    </div>
-
-    <!-- Подвкладка 1: Выставить оценку -->
-    <div id="admin-sub-grade" class="admin-subpanel active">
+    <!-- Оценка -->
+    <div id="ap-grade" class="a-pan active">
       <div class="card">
-        <div class="card-title" style="margin-bottom:12px;">Выставить оценку в журнал</div>
-        <div class="form-field">
-          <label class="form-label">Студент</label>
-          <select id="grade-student"></select>
-        </div>
-        <div class="form-field">
-          <label class="form-label">Дисциплина</label>
-          <select id="grade-subject"></select>
-        </div>
-        <div class="form-field">
-          <label class="form-label">Оценка (1–10 баллов) или статус</label>
-          <select id="grade-value">
-            <option value="10">10 баллов</option>
-            <option value="9">9 баллов</option>
-            <option value="8">8 баллов</option>
-            <option value="7">7 баллов</option>
-            <option value="6">6 баллов</option>
-            <option value="5">5 баллов</option>
-            <option value="4">4 балла</option>
-            <option value="3">3 балла</option>
-            <option value="2">2 балла</option>
-            <option value="1">1 балл</option>
-            <option value="Зачёт">Зачёт</option>
-            <option value="Незачёт">Незачёт</option>
-            <option value="Н">Н</option>
+        <h3 style="font-size:14px;margin-bottom:10px;">Выставить оценку (1–10)</h3>
+        <div style="margin-bottom:9px;"><select id="g-stud"></select></div>
+        <div style="margin-bottom:9px;"><select id="g-subj"></select></div>
+        <div style="margin-bottom:9px;">
+          <select id="g-val">
+            <option value="10">10 баллов</option><option value="9">9 баллов</option><option value="8">8 баллов</option>
+            <option value="7">7 баллов</option><option value="6">6 баллов</option><option value="5">5 баллов</option>
+            <option value="4">4 балла</option><option value="3">3 балла</option><option value="2">2 балла</option>
+            <option value="1">1 балл</option><option value="Зачёт">Зачёт</option><option value="Незачёт">Незачёт</option><option value="Н">Н</option>
           </select>
         </div>
-        <div class="form-field">
-          <label class="form-label">Примечание (дата, тема)</label>
-          <input type="text" id="grade-comment" placeholder="Например: Семинар 12.01">
-        </div>
-        <button class="btn btn-primary" onclick="addGrade()">
-          <i data-lucide="check-circle" style="width:16px;height:16px;"></i>
-          <span>Сохранить оценку</span>
-        </button>
+        <div style="margin-bottom:10px;"><input id="g-comm" placeholder="Комментарий (тема, дата)"></div>
+        <button class="btn btn-red" onclick="addGrade()"><i data-lucide="check" style="width:16px;height:16px;"></i><span>Сохранить оценку</span></button>
       </div>
     </div>
 
-    <!-- Подвкладка 2: Добавить ДЗ -->
-    <div id="admin-sub-task" class="admin-subpanel">
+    <!-- ДЗ -->
+    <div id="ap-task" class="a-pan">
       <div class="card">
-        <div class="card-title" style="margin-bottom:12px;">Новое домашнее задание / дедлайн</div>
-        <div class="form-field">
-          <label class="form-label">Дисциплина</label>
-          <select id="task-subject"></select>
-        </div>
-        <div class="form-field">
-          <label class="form-label">Описание задания</label>
-          <textarea id="task-desc" placeholder="Укажите номера задач, тему реферата или требования..."></textarea>
-        </div>
-        <div class="form-field">
-          <label class="form-label">Крайний срок сдачи</label>
-          <input type="date" id="task-deadline">
-        </div>
-        <div class="form-field" style="display:flex;align-items:center;gap:8px;">
-          <input type="checkbox" id="task-urgent" style="width:18px;height:18px;">
-          <label for="task-urgent" style="font-size:13px;font-weight:600;color:var(--text-main);cursor:pointer;">Отметить как срочный дедлайн</label>
-        </div>
-        <button class="btn btn-primary" onclick="addTask()">
-          <i data-lucide="plus-circle" style="width:16px;height:16px;"></i>
-          <span>Опубликовать задание</span>
-        </button>
+        <h3 style="font-size:14px;margin-bottom:10px;">Новое задание / дедлайн</h3>
+        <div style="margin-bottom:9px;"><select id="t-subj"></select></div>
+        <div style="margin-bottom:9px;"><textarea id="t-desc" placeholder="Текст домашнего задания..."></textarea></div>
+        <div style="margin-bottom:9px;"><input type="date" id="t-date"></div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px;"><input type="checkbox" id="t-urg" style="width:16px;height:16px;">Срочный дедлайн</label>
+        <button class="btn btn-red" onclick="addTask()"><i data-lucide="plus" style="width:16px;height:16px;"></i><span>Добавить ДЗ</span></button>
       </div>
     </div>
 
-    <!-- Подвкладка 3: Сообщение группе -->
-    <div id="admin-sub-news" class="admin-subpanel">
+    <!-- Пост + рассылка -->
+    <div id="ap-news" class="a-pan">
       <div class="card">
-        <div class="card-title" style="margin-bottom:12px;">Объявление для всей группы</div>
-        <div class="form-field">
-          <label class="form-label">Заголовок</label>
-          <input type="text" id="news-title" placeholder="Например: Замена аудитории или сбор документов">
-        </div>
-        <div class="form-field">
-          <label class="form-label">Текст сообщения</label>
-          <textarea id="news-body" placeholder="Подробная информация для одногруппников..."></textarea>
-        </div>
-        <button class="btn btn-primary" onclick="addNews()">
-          <i data-lucide="send" style="width:16px;height:16px;"></i>
-          <span>Отправить в ленту группы</span>
-        </button>
+        <h3 style="font-size:14px;margin-bottom:4px;">Уведомление группе + рассылка в ЛС</h3>
+        <p style="font-size:11px;color:var(--sub);margin-bottom:10px;">Публикуется от имени вашей должности и дублируется ботом всем зарегистрированным.</p>
+        <div style="margin-bottom:9px;"><input id="n-title" placeholder="Заголовок объявления"></div>
+        <div style="margin-bottom:10px;"><textarea id="n-body" placeholder="Текст сообщения..."></textarea></div>
+        <button class="btn btn-red" id="btn-send-news" onclick="addNews()"><i data-lucide="send" style="width:16px;height:16px;"></i><span>Опубликовать и разослать</span></button>
       </div>
     </div>
 
-    <!-- Подвкладка 4: Инструменты старосты -->
-    <div id="admin-sub-tools" class="admin-subpanel">
+    <!-- Онлайн-редактор списка группы -->
+    <div id="ap-roster" class="a-pan">
       <div class="card">
-        <div class="card-title" style="margin-bottom:8px;">Быстрые действия</div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <button class="btn btn-navy" onclick="copyRoster()">
-            <i data-lucide="copy" style="width:16px;height:16px;"></i>
-            <span>Скопировать список группы (30 чел.)</span>
-          </button>
-          <button class="btn btn-navy" onclick="forceSyncAll()">
-            <i data-lucide="database-backup" style="width:16px;height:16px;"></i>
-            <span>Сбросить кэш и обновить все данные</span>
-          </button>
+        <h3 style="font-size:14px;margin-bottom:8px;">Добавить студента в список</h3>
+        <div class="row" style="margin-bottom:0;">
+          <input id="new-stud-name" placeholder="Фамилия Имя Отчество">
+          <button class="btn btn-navy" onclick="addStudentToRoster()"><i data-lucide="user-plus" style="width:16px;height:16px;"></i></button>
         </div>
       </div>
-
       <div class="card">
-        <div class="card-title" style="margin-bottom:8px;">Состав группы ПД-925/4</div>
-        <div id="admin-roster-list"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="font-size:14px;">Состав группы (<span id="roster-count">0</span>)</h3>
+          <button class="btn btn-del" onclick="copyRoster()"><i data-lucide="copy" style="width:13px;height:13px;"></i> Копировать</button>
+        </div>
+        <div id="roster-editor-list"></div>
+      </div>
+    </div>
+
+    <!-- Управление ролями и отвязка аккаунтов -->
+    <div id="ap-roles" class="a-pan">
+      <div class="card">
+        <h3 style="font-size:14px;margin-bottom:4px;">Аккаунты, роли и отвязка</h3>
+        <p style="font-size:11px;color:var(--sub);margin-bottom:10px;">Назначьте роль или отвяжите аккаунт (иконка справа), если студент выбрал чужое ФИО при регистрации.</p>
+        <div id="users-roles-list"></div>
       </div>
     </div>
   </div>
-
 </div>
 
-<!-- НИЖНЯЯ НАВИГАЦИЯ -->
-<nav id="bottom-nav">
-  <button class="active" onclick="switchTab('schedule', 'Расписание', this)">
-    <i data-lucide="calendar-days" style="width:20px;height:20px;"></i>
-    <span>Расписание</span>
-  </button>
-  <button onclick="switchTab('grades', 'Оценки', this)">
-    <i data-lucide="graduation-cap" style="width:20px;height:20px;"></i>
-    <span>Оценки</span>
-  </button>
-  <button onclick="switchTab('tasks', 'ДЗ и сроки', this)">
-    <i data-lucide="clipboard-list" style="width:20px;height:20px;"></i>
-    <span>Задания</span>
-  </button>
-  <button onclick="switchTab('news', 'Объявления', this)">
-    <i data-lucide="bell" style="width:20px;height:20px;"></i>
-    <span>Группа</span>
-  </button>
-  <button id="nav-admin-btn" style="display:none;" onclick="switchTab('admin', 'Панель старосты', this)">
-    <i data-lucide="shield-check" style="width:20px;height:20px;"></i>
-    <span>Староста</span>
-  </button>
+<nav id="b-nav">
+  <button class="active" onclick="swTab('schedule','Расписание',this)"><i data-lucide="calendar-days" style="width:19px;height:19px;"></i><span>Расписание</span></button>
+  <button onclick="swTab('grades','Оценки',this)"><i data-lucide="graduation-cap" style="width:19px;height:19px;"></i><span>Оценки</span></button>
+  <button onclick="swTab('tasks','Задания',this)"><i data-lucide="clipboard-list" style="width:19px;height:19px;"></i><span>Задания</span></button>
+  <button onclick="swTab('news','Объявления',this)"><i data-lucide="bell" style="width:19px;height:19px;"></i><span>Группа</span></button>
+  <button id="nav-adm" style="display:none;" onclick="swTab('admin','Управление',this)"><i data-lucide="shield-check" style="width:19px;height:19px;"></i><span>Панель</span></button>
 </nav>
 
 <script>
-  const CONFIG = {
-    SUPABASE_URL: 'https://zpdctlxczytdspktobxi.supabase.co',
-    SUPABASE_ANON_KEY: 'sb_publishable_R4xWo-ck8DsMGkgaxsNxDw_ksGRAfWC',
-    GOOGLE_SHEET_CSV_URL: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT9N2rOd1gHhekya0Tx3Vux_bmrET59GhkSQPj_9nUyWnvAgkQdYznup8wPi-r1qpTm-1HfJzdoJ6WP/pub?gid=1509164901&single=true&output=csv',
-    STAROSTA_TG_ID: '6245261079'
-  };
+const CONFIG = {
+  SUPABASE_URL: 'https://zpdctlxczytdspktobxi.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_R4xWo-ck8DsMGkgaxsNxDw_ksGRAfWC',
+  GOOGLE_SHEET_CSV_URL: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT9N2rOd1gHhekya0Tx3Vux_bmrET59GhkSQPj_9nUyWnvAgkQdYznup8wPi-r1qpTm-1HfJzdoJ6WP/pub?gid=1509164901&single=true&output=csv',
+  MAIN_STAROSTA_ID: '6245261079'
+};
 
-  const STUDENTS = [
-    "Абдикенов Абдулазиз Маралбекович",
-    "Абдиллаев Тилек Кайратбекович",
-    "Авдеева Анастасия Дмитриевна",
-    "Баранова Анжела Евгеньевна",
-    "Будаева Дарима Жаргаловна",
-    "Васильева Алифтина Геннадьевна",
-    "Гаврилова Валерия Евгеньевна",
-    "Денисова Софья Дмитриевна",
-    "Заркова Алёна Дмитриевна",
-    "Каханов Дмитрий Александрович",
-    "Коробова Ксения Юрьевна",
-    "Кошелев Николай Евгеньевич",
-    "Курдакова Юлия Михайловна",
-    "Курзин Данил Денисович",
-    "Куцый Роман Евгеньевич",
-    "Логинов Кирилл Олегович",
-    "Максумов Азизбек Азимович",
-    "Новикова Инга Алексеевна",
-    "Папшов Алексей Николаевич",
-    "Пиминов Дмитрий Алексеевич",
-    "Райн Мария Андреевна",
-    "Рой Алина Алексеевна",
-    "Сулейманова Элина Ринатовна",
-    "Харисов Михаил Витальевич",
-    "Чайка Алиса Романовна",
-    "Черний Матвей Антонович",
-    "Чернова Софья Александровна",
-    "Чичигин Степан Вячеславович",
-    "Шагай Богдан Евгеньевич",
-    "Шамаева Анастасия Евгеньевна"
+const DEFAULT_STUDENTS = [
+  "Абдикенов Абдулазиз Маралбекович","Абдиллаев Тилек Кайратбекович","Авдеева Анастасия Дмитриевна",
+  "Баранова Анжела Евгеньевна","Будаева Дарима Жаргаловна","Васильева Алифтина Геннадьевна",
+  "Гаврилова Валерия Евгеньевна","Денисова Софья Дмитриевна","Заркова Алёна Дмитриевна",
+  "Каханов Дмитрий Александрович","Коробова Ксения Юрьевна","Кошелев Николай Евгеньевич",
+  "Курдакова Юлия Михайловна","Курзин Данил Денисович","Куцый Роман Евгеньевич",
+  "Логинов Кирилл Олегович","Максумов Азизбек Азимович","Новикова Инга Алексеевна",
+  "Папшов Алексей Николаевич","Пиминов Дмитрий Алексеевич","Райн Мария Андреевна",
+  "Рой Алина Алексеевна","Сулейманова Элина Ринатовна","Харисов Михаил Витальевич",
+  "Чайка Алиса Романовна","Черний Матвей Антонович","Чернова Софья Александровна",
+  "Чичигин Степан Вячеславович","Шагай Богдан Евгеньевич","Шамаева Анастасия Евгеньевна"
+];
+
+const SUBJECTS = [
+  "Административное право","Административно-процессуальное право","Безопасность жизнедеятельности",
+  "Введение в проектную деятельность","Гражданское право и гражданский процесс","Делопроизводство и режим секретности",
+  "Доказательства и доказывание: оперативно-розыскные источники и процессуальные процедуры",
+  "Иностранный язык в профессиональной деятельности","Информационные технологии в профессиональной деятельности",
+  "История России","Конституционное право России","Начальная профессиональная подготовка",
+  "Общая и социальная психология","Огневая подготовка","Основы бережливого производства",
+  "Основы финансовой грамотности","Правовые основы и механизмы соотношения ОРД и уголовного процесса",
+  "Производственная практика (по профилю специальности)","Специальная техника",
+  "Тактико-психологическое обеспечение принятия решений в оперативно-процессуальной деятельности",
+  "Тактико-специальная подготовка","Теория государства и права","Учебная практика (по профилю специальности)",
+  "Физическая культура / Адаптивная физическая культура"
+].sort((a,b)=>a.localeCompare(b,'ru'));
+
+const PAIR_TIMES = {'1':'08.30-10.00','2':'10.00-11.30','3':'11.50-13.20','4':'13.30-15.00','5':'15.20-16.50','6':'17.00-18.30','7':'18.40-20.10'};
+const WEEK_DAYS = {'1':'Понедельник','2':'Вторник','3':'Среда','4':'Четверг','5':'Пятница','6':'Суббота','7':'Воскресенье'};
+const ROLE_NAMES = { starosta:'Староста', deputy:'Зам. старосты', admin:'Администратор', student:'Студент' };
+
+const tg = window.Telegram.WebApp;
+tg.expand(); tg.ready();
+const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+
+let currentUser = null;
+let rosterRows = [];
+let rosterList = [];
+let allUsers = [];
+let scheduleData = [];
+let allGrades = [];
+let allTasks = [];
+let allNews = [];
+
+function canManage() {
+  return currentUser && ['starosta','deputy','admin'].includes(currentUser.role);
+}
+
+async function initApp() {
+  fillSelect('g-subj', SUBJECTS);
+  fillSelect('f-g-subj', SUBJECTS, true);
+  fillSelect('t-subj', SUBJECTS);
+  lucide.createIcons();
+
+  await loadRoster();
+  await initAuth();
+
+  loadSchedule(false);
+  loadGrades();
+  loadTasks();
+  loadNews();
+}
+
+async function initAuth() {
+  const tgUser = tg.initDataUnsafe?.user;
+  const tgId = tgUser ? Number(tgUser.id) : Number(CONFIG.MAIN_STAROSTA_ID);
+  const username = tgUser?.username || '';
+
+  const { data: users } = await sb.from('group_users').select('*');
+  allUsers = users || [];
+
+  let found = allUsers.find(u => Number(u.tg_id) === tgId);
+
+  if (!found && String(tgId) === String(CONFIG.MAIN_STAROSTA_ID)) {
+    const { data: created } = await sb.from('group_users').upsert([{
+      tg_id: tgId, student_name: 'Староста группы', username, role: 'starosta'
+    }]).select().single();
+    found = created || { tg_id: tgId, student_name: 'Староста группы', role: 'starosta' };
+  }
+
+  if (found) {
+    if (username && found.username !== username) {
+      await sb.from('group_users').update({ username }).eq('tg_id', tgId);
+    }
+    applyUserSession(found);
+  } else {
+    const taken = new Set(allUsers.map(u => u.student_name));
+    const freeStudents = rosterList.filter(s => !taken.has(s));
+    fillSelect('reg-student-select', freeStudents.length ? freeStudents : rosterList);
+    document.getElementById('reg-modal').classList.add('open');
+    lucide.createIcons();
+  }
+}
+
+async function registerUser() {
+  const tgUser = tg.initDataUnsafe?.user;
+  if (!tgUser) return alert('Откройте приложение внутри Telegram для привязки аккаунта');
+  const student_name = document.getElementById('reg-student-select').value;
+  if (!student_name) return;
+
+  const { data, error } = await sb.from('group_users').upsert([{
+    tg_id: Number(tgUser.id),
+    student_name,
+    username: tgUser.username || '',
+    role: 'student'
+  }]).select().single();
+
+  if (error) return alert('Ошибка регистрации: ' + error.message);
+  document.getElementById('reg-modal').classList.remove('open');
+  localStorage.setItem('ngok_selected_student', student_name);
+  applyUserSession(data);
+  loadUsersList();
+}
+
+function applyUserSession(user) {
+  currentUser = user;
+  const chip = document.getElementById('role-chip');
+  document.getElementById('role-lbl').textContent = ROLE_NAMES[user.role] || 'Студент';
+  if (canManage()) {
+    chip.classList.add('staff');
+    document.getElementById('nav-adm').style.display = 'flex';
+    loadUsersList();
+  }
+  const savedFilter = localStorage.getItem('ngok_selected_student');
+  const targetStudent = savedFilter !== null ? savedFilter : (user.role === 'student' ? user.student_name : '');
+  const sel = document.getElementById('f-g-stud');
+  if ([...sel.options].some(o => o.value === targetStudent)) {
+    sel.value = targetStudent;
+  }
+  renderGrades();
+  renderTasks();
+  renderNews();
+}
+
+function onStudentFilterChange() {
+  const val = document.getElementById('f-g-stud').value;
+  localStorage.setItem('ngok_selected_student', val);
+  renderGrades();
+}
+
+// ==========================================
+// ОНЛАЙН-РЕДАКТОР СПИСКА ГРУППЫ (ДОБАВЛЕНИЕ, ИЗМЕНЕНИЕ ФИО, УДАЛЕНИЕ)
+// ==========================================
+async function loadRoster() {
+  const { data } = await sb.from('group_roster').select('*').order('full_name', { ascending: true });
+  if (data && data.length > 0) {
+    rosterRows = data;
+    rosterList = data.map(r => r.full_name);
+    renderRosterEditor(data);
+  } else {
+    const rows = DEFAULT_STUDENTS.map(full_name => ({ full_name }));
+    const { data: inserted } = await sb.from('group_roster').insert(rows).select();
+    rosterRows = inserted || rows;
+    rosterList = DEFAULT_STUDENTS;
+    renderRosterEditor(rosterRows);
+  }
+  syncRosterSelects();
+}
+
+function syncRosterSelects() {
+  const prevFilter = localStorage.getItem('ngok_selected_student') || document.getElementById('f-g-stud').value;
+  fillSelect('g-stud', rosterList);
+  fillSelect('f-g-stud', rosterList, true);
+  if ([...document.getElementById('f-g-stud').options].some(o => o.value === prevFilter)) {
+    document.getElementById('f-g-stud').value = prevFilter;
+  }
+}
+
+function renderRosterEditor(rows) {
+  document.getElementById('roster-count').textContent = rows.length;
+  const box = document.getElementById('roster-editor-list');
+  box.innerHTML = rows.map((r, i) => `
+    <div class="r-item">
+      <span><b style="color:var(--muted);margin-right:5px;">${i+1}.</b>${esc(r.full_name)}</span>
+      ${r.id ? `
+        <div class="r-acts">
+          <button class="btn-ic edit" title="Изменить ФИО" onclick="openEditStudent(${r.id}, '${escAttr(r.full_name)}')">
+            <i data-lucide="pencil" style="width:14px;height:14px;"></i>
+          </button>
+          <button class="btn-ic del" title="Удалить из списка" onclick="removeStudentFromRoster(${r.id})">
+            <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+          </button>
+        </div>` : ''}
+    </div>
+  `).join('');
+  lucide.createIcons();
+}
+
+function openEditStudent(id, oldName) {
+  document.getElementById('edit-stud-id').value = id;
+  document.getElementById('edit-stud-old').value = oldName;
+  document.getElementById('edit-stud-new').value = oldName;
+  document.getElementById('edit-stud-modal').classList.add('open');
+}
+
+function closeEditStudent() {
+  document.getElementById('edit-stud-modal').classList.remove('open');
+}
+
+async function saveEditedStudent() {
+  const id = Number(document.getElementById('edit-stud-id').value);
+  const oldName = document.getElementById('edit-stud-old').value;
+  const newName = document.getElementById('edit-stud-new').value.trim();
+  if (!newName || newName === oldName) return closeEditStudent();
+
+  const { error } = await sb.from('group_roster').update({ full_name: newName }).eq('id', id);
+  if (error) return alert('Ошибка сохранения: ' + error.message);
+
+  // Синхронизируем новое ФИО в журнале оценок и привязанном аккаунте
+  await sb.from('grades').update({ student_name: newName }).eq('student_name', oldName);
+  await sb.from('group_users').update({ student_name: newName }).eq('student_name', oldName);
+
+  if (localStorage.getItem('ngok_selected_student') === oldName) {
+    localStorage.setItem('ngok_selected_student', newName);
+  }
+
+  closeEditStudent();
+  tg.HapticFeedback?.notificationOccurred('success');
+  await loadRoster();
+  await loadGrades();
+  await loadUsersList();
+}
+
+async function addStudentToRoster() {
+  const inp = document.getElementById('new-stud-name');
+  const name = inp.value.trim();
+  if (!name) return;
+  const { error } = await sb.from('group_roster').insert([{ full_name: name }]);
+  if (error) return alert('Ошибка: ' + error.message);
+  inp.value = '';
+  tg.HapticFeedback?.notificationOccurred('success');
+  await loadRoster();
+}
+
+async function removeStudentFromRoster(id) {
+  if (!confirm('Удалить студента из списка группы?')) return;
+  await sb.from('group_roster').delete().eq('id', id);
+  await loadRoster();
+}
+
+function copyRoster() {
+  navigator.clipboard.writeText(rosterList.map((s,i)=>`${i+1}. ${s}`).join('\n'));
+  alert('Список группы скопирован');
+}
+
+// ==========================================
+// УПРАВЛЕНИЕ РОЛЯМИ И ОТВЯЗКА АККАУНТА
+// ==========================================
+async function loadUsersList() {
+  const { data } = await sb.from('group_users').select('*').order('student_name', { ascending: true });
+  allUsers = data || [];
+  const box = document.getElementById('users-roles-list');
+  if (!allUsers.length) { box.innerHTML = '<div class="empty">Пока нет привязанных аккаунтов</div>'; return; }
+  box.innerHTML = allUsers.map(u => {
+    const isMainStarosta = String(u.tg_id) === String(CONFIG.MAIN_STAROSTA_ID);
+    return `
+      <div class="r-item">
+        <div style="min-width:0;flex:1;">
+          <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(u.student_name)}</div>
+          <div style="font-size:11px;color:var(--sub);">ID: ${u.tg_id} ${u.username ? '• @'+esc(u.username) : ''}</div>
+        </div>
+        <div class="r-acts">
+          <select style="width:122px;padding:6px 6px;font-size:11px;" onchange="changeUserRole(${u.tg_id}, this.value)">
+            <option value="student" ${u.role==='student'?'selected':''}>Студент</option>
+            <option value="deputy" ${u.role==='deputy'?'selected':''}>Зам. старосты</option>
+            <option value="starosta" ${u.role==='starosta'?'selected':''}>Староста</option>
+            <option value="admin" ${u.role==='admin'?'selected':''}>Администратор</option>
+          </select>
+          ${!isMainStarosta ? `
+            <button class="btn-ic del" title="Отвязать аккаунт (сброс регистрации)" onclick="unlinkUserAccount(${u.tg_id}, '${escAttr(u.student_name)}')">
+              <i data-lucide="user-x" style="width:15px;height:15px;"></i>
+            </button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+  lucide.createIcons();
+}
+
+async function changeUserRole(tgId, newRole) {
+  const { error } = await sb.from('group_users').update({ role: newRole }).eq('tg_id', tgId);
+  if (error) return alert('Ошибка смены роли: ' + error.message);
+  tg.HapticFeedback?.notificationOccurred('success');
+}
+
+async function unlinkUserAccount(tgId, studentName) {
+  if (!confirm(`Отвязать Telegram-аккаунт от «${studentName}»? При следующем входе студент сможет выбрать своё ФИО заново.`)) return;
+  const { error } = await sb.from('group_users').delete().eq('tg_id', tgId);
+  if (error) return alert('Ошибка отвязки: ' + error.message);
+  tg.HapticFeedback?.notificationOccurred('success');
+  await loadUsersList();
+}
+
+// ==========================================
+// ОБЪЯВЛЕНИЯ + РАССЫЛКА ЧЕРЕЗ БОТА
+// ==========================================
+async function loadNews() {
+  const { data } = await sb.from('announcements').select('*').order('created_at', { ascending: false });
+  allNews = data || [];
+  renderNews();
+}
+
+function renderNews() {
+  const list = document.getElementById('n-list');
+  if (!allNews.length) { list.innerHTML = '<div class="empty">Объявлений пока нет</div>'; return; }
+  list.innerHTML = allNews.map(n => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px;">
+        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:15px;">${esc(n.title)}</div>
+        <span class="role-tag">${esc(n.author_role || 'Староста')}</span>
+      </div>
+      <div style="font-size:11px;color:var(--sub);margin-bottom:6px;">${new Date(n.created_at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div>
+      <div style="font-size:14px;white-space:pre-wrap;">${esc(n.body)}</div>
+      ${canManage() ? `<div style="text-align:right;margin-top:8px;"><button class="btn btn-del" onclick="delRow('announcements',${n.id},loadNews)">Удалить</button></div>` : ''}
+    </div>
+  `).join('');
+}
+
+async function addNews() {
+  const title = document.getElementById('n-title').value.trim();
+  const body = document.getElementById('n-body').value.trim();
+  if (!title || !body) return alert('Заполните заголовок и текст');
+  const authorRole = ROLE_NAMES[currentUser?.role] || 'Староста';
+
+  const btn = document.getElementById('btn-send-news');
+  btn.disabled = true;
+
+  const { error } = await sb.from('announcements').insert([{ title, body, author_role: authorRole }]);
+  if (!error) {
+    try {
+      await sb.functions.invoke('broadcast-news', { body: { title, body, authorRole } });
+    } catch (e) {}
+    document.getElementById('n-title').value = '';
+    document.getElementById('n-body').value = '';
+    tg.HapticFeedback?.notificationOccurred('success');
+    loadNews();
+    alert('Объявление опубликовано и отправлено группе');
+  } else {
+    alert('Ошибка: ' + error.message);
+  }
+  btn.disabled = false;
+}
+
+// ==========================================
+// ОЦЕНКИ И ДЗ
+// ==========================================
+async function loadGrades() {
+  const { data } = await sb.from('grades').select('*').order('created_at', { ascending: false });
+  allGrades = data || [];
+  renderGrades();
+}
+
+function renderGrades() {
+  const st = document.getElementById('f-g-stud').value;
+  const sbj = document.getElementById('f-g-subj').value;
+  const list = document.getElementById('g-list');
+  const flt = allGrades.filter(g => (!st || g.student_name === st) && (!sbj || g.subject === sbj));
+  if (!flt.length) { list.innerHTML = '<div class="empty">Оценок пока нет</div>'; return; }
+  list.innerHTML = flt.map(g => {
+    const n = parseInt(g.grade, 10);
+    const cls = !isNaN(n) ? (n>=8?'sc-hi':n>=5?'sc-md':'sc-lo') : (g.grade==='Зачёт'?'sc-hi':'sc-lo');
+    return `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <div>
+            <div style="font-weight:700;font-size:14px;">${esc(g.student_name)}</div>
+            <div style="font-size:12px;color:var(--sub);margin-top:2px;">${esc(g.subject)}</div>
+          </div>
+          <span class="sc ${cls}">${!isNaN(n)?g.grade+' / 10':esc(g.grade)}</span>
+        </div>
+        ${g.comment ? `<div style="font-size:13px;margin-top:6px;color:var(--text);">${esc(g.comment)}</div>` : ''}
+        ${canManage() ? `<div style="text-align:right;margin-top:6px;"><button class="btn btn-del" onclick="delRow('grades',${g.id},loadGrades)">Удалить</button></div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+async function addGrade() {
+  const student_name = document.getElementById('g-stud').value;
+  const subject = document.getElementById('g-subj').value;
+  const grade = document.getElementById('g-val').value;
+  const comment = document.getElementById('g-comm').value.trim();
+  const { error } = await sb.from('grades').insert([{ student_name, subject, grade, comment }]);
+  if (!error) {
+    document.getElementById('g-comm').value = '';
+    tg.HapticFeedback?.notificationOccurred('success');
+    loadGrades();
+    alert('Оценка добавлена');
+  } else alert('Ошибка: ' + error.message);
+}
+
+async function loadTasks() {
+  const { data } = await sb.from('tasks').select('*').order('deadline', { ascending: true });
+  allTasks = data || [];
+  renderTasks();
+}
+
+function renderTasks() {
+  const mode = document.getElementById('f-t-mode').value;
+  const list = document.getElementById('t-list');
+  const flt = mode === 'urgent' ? allTasks.filter(t => t.is_urgent) : allTasks;
+  if (!flt.length) { list.innerHTML = '<div class="empty">Заданий пока нет</div>'; return; }
+  list.innerHTML = flt.map(t => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <div style="font-weight:700;font-size:14px;">${esc(t.subject)}</div>
+        ${t.is_urgent ? '<span class="urg-tag">Срочно</span>' : ''}
+      </div>
+      <div style="font-size:11px;color:var(--sub);margin:3px 0 6px;">Срок: ${t.deadline ? t.deadline.split('-').reverse().join('.') : 'Без срока'}</div>
+      <div style="font-size:13px;white-space:pre-wrap;">${esc(t.description)}</div>
+      ${canManage() ? `<div style="text-align:right;margin-top:6px;"><button class="btn btn-del" onclick="delRow('tasks',${t.id},loadTasks)">Удалить</button></div>` : ''}
+    </div>
+  `).join('');
+}
+
+async function addTask() {
+  const subject = document.getElementById('t-subj').value;
+  const description = document.getElementById('t-desc').value.trim();
+  const deadline = document.getElementById('t-date').value || null;
+  const is_urgent = document.getElementById('t-urg').checked;
+  if (!description) return alert('Введите текст задания');
+  const { error } = await sb.from('tasks').insert([{ subject, description, deadline, is_urgent }]);
+  if (!error) {
+    document.getElementById('t-desc').value = '';
+    document.getElementById('t-urg').checked = false;
+    tg.HapticFeedback?.notificationOccurred('success');
+    loadTasks();
+    alert('Задание добавлено');
+  } else alert('Ошибка: ' + error.message);
+}
+
+// ==========================================
+// РАСПИСАНИЕ
+// ==========================================
+function fmtDay(raw) {
+  const m = String(raw||'').trim().match(/^День\s*(\d+)$/i);
+  if (!m) return raw || 'Без даты';
+  const num = parseInt(m[1],10), wd = ((num-1)%6)+1, wk = Math.floor((num-1)/6)+1;
+  const nm = WEEK_DAYS[String(wd)] || raw;
+  return wk > 1 ? `${nm} • ${wk} нед.` : nm;
+}
+
+async function loadSchedule(manual) {
+  const box = document.getElementById('sch-box');
+  const cached = localStorage.getItem('ngok_sch_v5');
+  if (cached && !manual) {
+    try { scheduleData = JSON.parse(cached); updateDays(); } catch(e){}
+  } else box.innerHTML = '<div class="empty">Загрузка расписания...</div>';
+
+  const urls = [
+    CONFIG.GOOGLE_SHEET_CSV_URL,
+    'https://corsproxy.io/?' + encodeURIComponent(CONFIG.GOOGLE_SHEET_CSV_URL),
+    'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(CONFIG.GOOGLE_SHEET_CSV_URL)
   ];
-
-  const SUBJECTS = [
-    "Административное право",
-    "Административно-процессуальное право",
-    "Безопасность жизнедеятельности",
-    "Введение в проектную деятельность",
-    "Гражданское право и гражданский процесс",
-    "Делопроизводство и режим секретности",
-    "Доказательства и доказывание: оперативно-розыскные источники и процессуальные процедуры",
-    "Иностранный язык в профессиональной деятельности",
-    "Информационные технологии в профессиональной деятельности",
-    "История России",
-    "Конституционное право России",
-    "Начальная профессиональная подготовка",
-    "Общая и социальная психология",
-    "Огневая подготовка",
-    "Основы бережливого производства",
-    "Основы финансовой грамотности",
-    "Правовые основы и механизмы соотношения ОРД и уголовного процесса",
-    "Производственная практика (по профилю специальности)",
-    "Специальная техника",
-    "Тактико-психологическое обеспечение принятия решений в оперативно-процессуальной деятельности",
-    "Тактико-специальная подготовка",
-    "Теория государства и права",
-    "Учебная практика (по профилю специальности)",
-    "Физическая культура / Адаптивная физическая культура"
-  ].sort((a, b) => a.localeCompare(b, 'ru'));
-
-  const PAIR_TIMES = {
-    '1': '08.30-10.00',
-    '2': '10.00-11.30',
-    '3': '11.50-13.20',
-    '4': '13.30-15.00',
-    '5': '15.20-16.50',
-    '6': '17.00-18.30',
-    '7': '18.40-20.10'
-  };
-
-  const WEEK_DAYS_MAP = {
-    '1': 'Понедельник',
-    '2': 'Вторник',
-    '3': 'Среда',
-    '4': 'Четверг',
-    '5': 'Пятница',
-    '6': 'Суббота',
-    '7': 'Воскресенье'
-  };
-
-  const tg = window.Telegram.WebApp;
-  tg.expand();
-  tg.ready();
-
-  const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
-
-  let isAdmin = false;
-  let scheduleData = [];
-  let allGrades = [];
-  let allTasks = [];
-  let allNews = [];
-
-  function initApp() {
-    const user = tg.initDataUnsafe?.user;
-    const userId = user ? String(user.id) : '';
-
-    if (!CONFIG.STAROSTA_TG_ID || userId === String(CONFIG.STAROSTA_TG_ID)) {
-      isAdmin = true;
-      const badge = document.getElementById('role-badge');
-      badge.classList.add('is-admin');
-      document.getElementById('role-text').textContent = 'Староста';
-      document.getElementById('nav-admin-btn').style.display = 'flex';
-    } else {
-      document.getElementById('role-text').textContent = user?.first_name || 'Студент';
-    }
-
-    populateSelect('grade-student', STUDENTS);
-    populateSelect('filter-grade-student', STUDENTS, true);
-    populateSelect('grade-subject', SUBJECTS);
-    populateSelect('filter-grade-subject', SUBJECTS, true);
-    populateSelect('task-subject', SUBJECTS);
-    renderRoster();
-
-    lucide.createIcons();
-
-    loadSchedule(false);
-    loadGrades();
-    loadTasks();
-    loadNews();
-  }
-
-  function populateSelect(id, items, keepFirst = false) {
-    const sel = document.getElementById(id);
-    if (!keepFirst) sel.innerHTML = '';
-    items.forEach(item => {
-      const opt = document.createElement('option');
-      opt.value = item;
-      opt.textContent = item;
-      sel.appendChild(opt);
-    });
-  }
-
-  function switchTab(tabId, title, btn) {
-    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-    document.getElementById('sec-' + tabId).classList.add('active');
-    document.querySelectorAll('#bottom-nav button').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('header-title').textContent = title;
-    lucide.createIcons();
-  }
-
-  function switchAdminSub(subId, btn) {
-    document.querySelectorAll('.admin-subpanel').forEach(p => p.classList.remove('active'));
-    document.getElementById('admin-sub-' + subId).classList.add('active');
-    document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-  }
-
-  // ==========================================
-  // РАСПИСАНИЕ И ОНЛАЙН-ССЫЛКИ
-  // ==========================================
-  function formatDayName(rawDay) {
-    if (!rawDay) return 'Без даты';
-    const match = String(rawDay).trim().match(/^День\s*(\d+)$/i);
-    if (match) {
-      const num = parseInt(match[1], 10);
-      const weekdayIndex = ((num - 1) % 6) + 1;
-      const weekNum = Math.floor((num - 1) / 6) + 1;
-      const dayName = WEEK_DAYS_MAP[String(weekdayIndex)] || rawDay;
-      return weekNum > 1 ? `${dayName} • ${weekNum} неделя` : dayName;
-    }
-    return rawDay;
-  }
-
-  function cleanText(str) {
-    if (!str) return '';
-    return String(str).replace(/^[.,\s]+/, '').replace(/\s+/g, ' ').trim();
-  }
-
-  function isTimeStr(str) {
-    return /^\d{1,2}[.:]\d{2}\s*[-–]\s*\d{1,2}[.:]\d{2}$/.test(str);
-  }
-
-  function isPairNum(str) {
-    return /^\d{1,2}$/.test(str);
-  }
-
-  function isSubjectLike(str) {
-    if (!str) return false;
-    return /\((Лек|Пр|Лаб|Сем|Экз|Зач|Конс|Диф)\)/i.test(str) ||
-           /практика|подготовка|обеспечение|делопроизводство|право|психология|культура|история|язык|техника|грамотность|производство/i.test(str);
-  }
-
-  function extractUrl(str) {
-    if (!str) return '';
-    const match = String(str).match(/https?:\/\/[^\s"']+/i);
-    return match ? match[0] : '';
-  }
-
-  async function fetchWithTimeout(resource, timeoutMs = 6500) {
-    const controller = new AbortController();
-    const id = setTimeout(() => controller.abort(), timeoutMs);
+  for (const u of urls) {
     try {
-      const response = await fetch(resource, { signal: controller.signal });
-      clearTimeout(id);
-      return response;
-    } catch (e) {
-      clearTimeout(id);
-      throw e;
-    }
-  }
-
-  async function fetchCsvText(url) {
-    const urls = [
-      url,
-      'https://corsproxy.io/?' + encodeURIComponent(url),
-      'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(url),
-      'https://thingproxy.freeboard.io/fetch/' + url
-    ];
-    for (const target of urls) {
-      try {
-        const res = await fetchWithTimeout(target, 6500);
-        if (res.ok) {
-          const text = await res.text();
-          if (text && text.length > 15 && !text.trim().startsWith('<!DOCTYPE') && !text.trim().startsWith('<html')) {
-            return text;
-          }
-        }
-      } catch (e) {}
-    }
-    throw new Error('Ошибка сети');
-  }
-
-  function processRows(rows) {
-    const result = [];
-    let currentDay = 'Без даты';
-
-    for (let i = 0; i < rows.length; i++) {
-      const r = rows[i].map(c => cleanText(c));
-      if (r.every(c => !c)) continue;
-
-      if (i === 0 && (r[0].toLowerCase().includes('дата') || r[1].toLowerCase().includes('занятие') || r[1].toLowerCase().includes('№'))) {
-        continue;
-      }
-
-      if (r[0]) {
-        currentDay = formatDayName(r[0]);
-      }
-
-      const c1 = r[1] || '';
-      const c2 = r[2] || '';
-      const c3 = r[3] || '';
-      const c4 = r[4] || '';
-      const c5 = r[5] || '';
-
-      // Режим 1: Готовые колонки (День | № | Дисциплина | Преподаватель | Ауд. | Ссылка)
-      if (isPairNum(c1) && c3 && !isTimeStr(c3) && c3 !== c2) {
-        const link = extractUrl(c5) || extractUrl(c4);
-        const room = c4.replace(/https?:\/\/[^\s"']+/gi, '').trim();
-        result.push({
-          day: currentDay,
-          pairNum: c1,
-          time: PAIR_TIMES[c1] || '',
-          subject: c2,
-          teacher: c3,
-          room: room,
-          link: link
-        });
-        continue;
-      }
-
-      // Режим 2: Построчная склейка
-      if (isPairNum(c1)) {
-        const pairNum = c1;
-        const val = c2;
-        const time = PAIR_TIMES[pairNum] || '';
-        let link = extractUrl(c5) || extractUrl(c4);
-        let room = c4.replace(/https?:\/\/[^\s"']+/gi, '').trim();
-
-        if (isSubjectLike(val)) {
-          let teacher = '';
-          const nextRow = (i + 1 < rows.length) ? rows[i + 1].map(c => cleanText(c)) : null;
-          if (nextRow && nextRow[2] && !isSubjectLike(nextRow[2])) {
-            teacher = nextRow[2];
-            if (!link) link = extractUrl(nextRow[5]) || extractUrl(nextRow[4]);
-            i++;
-          }
-          result.push({ day: currentDay, pairNum, time, subject: val, teacher, room, link });
-          continue;
-        }
-
-        if (val) {
-          result.push({ day: currentDay, pairNum, time, subject: val, teacher: c3, room, link });
-        }
-        continue;
-      }
-
-      // Режим 3: Время в c1
-      if (isTimeStr(c1)) {
-        const nextRow = (i + 1 < rows.length) ? rows[i + 1].map(c => cleanText(c)) : null;
-        if (nextRow && isPairNum(nextRow[1]) && (!nextRow[0] || formatDayName(nextRow[0]) === currentDay)) {
-          const pairNum = nextRow[1];
-          const time = c1;
-          const subject = nextRow[2];
-          const teacher = c2;
-          const rawRoom = nextRow[4] || c4;
-          const link = extractUrl(nextRow[5]) || extractUrl(c5) || extractUrl(rawRoom);
-          const room = rawRoom.replace(/https?:\/\/[^\s"']+/gi, '').trim();
-
-          result.push({ day: currentDay, pairNum, time, subject, teacher, room, link });
-          i++;
-          continue;
+      const r = await fetch(u);
+      if (r.ok) {
+        const txt = await r.text();
+        if (txt && !txt.trim().startsWith('<')) {
+          scheduleData = parseSchedule(parseCSV(txt));
+          localStorage.setItem('ngok_sch_v5', JSON.stringify(scheduleData));
+          updateDays();
+          return;
         }
       }
-    }
-    return result;
+    } catch(e){}
   }
+}
 
-  function updateDayFilterAndRender() {
-    const daysSet = new Set(scheduleData.map(x => x.day));
-    const daySelect = document.getElementById('filter-day');
-    const prevDay = daySelect.value;
-    daySelect.innerHTML = '<option value="">Все дни недели</option>';
-    daysSet.forEach(d => {
-      const opt = document.createElement('option');
-      opt.value = d;
-      opt.textContent = d;
-      daySelect.appendChild(opt);
-    });
-    if (daysSet.has(prevDay)) daySelect.value = prevDay;
-    renderSchedule();
-  }
-
-  async function loadSchedule(isManual = false) {
-    const container = document.getElementById('schedule-container');
-    const statusBar = document.getElementById('schedule-status');
-
-    const cached = localStorage.getItem('ngok_schedule_cache_v4');
-    if (cached && !isManual) {
-      try {
-        scheduleData = JSON.parse(cached);
-        if (scheduleData.length > 0) {
-          updateDayFilterAndRender();
-          statusBar.textContent = 'Синхронизация...';
-        }
-      } catch (e) {}
-    } else {
-      container.innerHTML = '<div class="empty-state">Загрузка расписания...</div>';
-      statusBar.textContent = '';
-    }
-
-    try {
-      const csvText = await fetchCsvText(CONFIG.GOOGLE_SHEET_CSV_URL);
-      const rows = parseCSV(csvText);
-      const parsed = processRows(rows);
-
-      if (parsed.length > 0) {
-        scheduleData = parsed;
-        localStorage.setItem('ngok_schedule_cache_v4', JSON.stringify(scheduleData));
-        updateDayFilterAndRender();
-        const now = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-        statusBar.textContent = `Обновил в ${now}`;
-      } else if (!scheduleData.length) {
-        container.innerHTML = '<div class="empty-state">Нет данных в таблице</div>';
-      }
-    } catch (e) {
-      if (scheduleData.length > 0) {
-        statusBar.textContent = 'Оффлайн копия (нет связи с таблицей)';
-      } else {
-        container.innerHTML = '<div class="empty-state">Ошибочка вышла. Нажми кнопку обновления.</div>';
-      }
+function parseSchedule(rows) {
+  const out = []; let curDay = 'Без даты';
+  for (let i=0; i<rows.length; i++) {
+    const r = rows[i].map(c => String(c||'').replace(/^[.,\s]+/,'').replace(/\s+/g,' ').trim());
+    if (r.every(c=>!c)) continue;
+    if (r[0]) curDay = fmtDay(r[0]);
+    const c1=r[1]||'', c2=r[2]||'', c3=r[3]||'', c4=r[4]||'', c5=r[5]||'';
+    if (/^\d{1,2}$/.test(c1) && c3 && c3 !== c2) {
+      const link = (c5.match(/https?:\/\/[^\s"']+/i)||c4.match(/https?:\/\/[^\s"']+/i)||[''])[0];
+      out.push({ day:curDay, num:c1, time:PAIR_TIMES[c1]||'', subj:c2, teach:c3, room:c4.replace(/https?:\/\/[^\s"']+/gi,'').trim(), link });
     }
   }
+  return out;
+}
 
-  function renderSchedule() {
-    const container = document.getElementById('schedule-container');
-    const selectedDay = document.getElementById('filter-day').value;
-    const filtered = selectedDay ? scheduleData.filter(x => x.day === selectedDay) : scheduleData;
+function updateDays() {
+  const sel = document.getElementById('f-day'), prev = sel.value;
+  const days = [...new Set(scheduleData.map(x=>x.day))];
+  sel.innerHTML = '<option value="">Все дни недели</option>' + days.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  if (days.includes(prev)) sel.value = prev;
+  renderSchedule();
+}
 
-    if (!filtered.length) {
-      container.innerHTML = '<div class="empty-state">Занятий на выбранный день нет</div>';
-      return;
-    }
-
-    const grouped = {};
-    filtered.forEach(item => {
-      if (!grouped[item.day]) grouped[item.day] = [];
-      grouped[item.day].push(item);
-    });
-
-    let html = '';
-    for (const [day, lessons] of Object.entries(grouped)) {
-      html += `
-        <div class="day-group">
-          <div class="day-header">
-            <span>${escapeHtml(day)}</span>
-            <span style="font-size:11px;font-weight:600;opacity:0.85;">${lessons.length} пар</span>
+function renderSchedule() {
+  const box = document.getElementById('sch-box'), f = document.getElementById('f-day').value;
+  const flt = f ? scheduleData.filter(x=>x.day===f) : scheduleData;
+  if (!flt.length) { box.innerHTML = '<div class="empty">Пар нет</div>'; return; }
+  const grp = {}; flt.forEach(x => (grp[x.day] = grp[x.day]||[]).push(x));
+  box.innerHTML = Object.entries(grp).map(([day, list]) => `
+    <div class="day-box">
+      <div class="day-hd"><span>${esc(day)}</span><span>${list.length} пар</span></div>
+      ${list.map(l => `
+        <div class="l-row">
+          <div class="l-time"><div class="l-num">${esc(l.num)}</div><div class="l-hr">${esc(l.time)}</div></div>
+          <div class="l-info">
+            <div class="l-subj">${esc(l.subj)}</div>
+            <div class="l-teach"><i data-lucide="user-check" style="width:12px;height:12px;flex-shrink:0;"></i><span>${esc(l.teach)}</span></div>
           </div>
-      `;
-
-      lessons.forEach(l => {
-        const isOnline = (l.room && l.room.toLowerCase().includes('онлайн')) || Boolean(l.link);
-        let roomBlock = '';
-
-        if (l.link) {
-          roomBlock = `
-            <a href="${escapeHtml(l.link)}" target="_blank" rel="noopener" class="online-link-btn">
-              <i data-lucide="video" style="width:13px;height:13px;"></i>
-              <span>Подключиться</span>
-            </a>
-            ${l.room ? `<span style="font-size:10px;color:var(--text-secondary);">${escapeHtml(l.room)}</span>` : ''}
-          `;
-        } else if (isOnline) {
-          roomBlock = `
-            <span class="room-badge" style="color:var(--brand-blue);">${escapeHtml(l.room || 'Онлайн')}</span>
-          `;
-        } else {
-          roomBlock = `<span class="room-badge">${escapeHtml(l.room || '—')}</span>`;
-        }
-
-        html += `
-          <div class="lesson-row">
-            <div class="lesson-time-col">
-              <div class="lesson-num">${escapeHtml(l.pairNum)}</div>
-              <div class="lesson-hours">${escapeHtml(l.time)}</div>
-            </div>
-            <div class="lesson-info-col">
-              <div class="lesson-subject">${escapeHtml(l.subject || '—')}</div>
-              <div class="lesson-teacher">
-                <i data-lucide="user-check" style="width:13px;height:13px;flex-shrink:0;"></i>
-                <span>${escapeHtml(l.teacher || 'Преподаватель не указан')}</span>
-              </div>
-            </div>
-            <div class="lesson-room-col">
-              ${roomBlock}
-            </div>
-          </div>
-        `;
-      });
-
-      html += `</div>`;
-    }
-
-    container.innerHTML = html;
-    lucide.createIcons();
-  }
-
-  function parseCSV(str) {
-    const arr = [];
-    let quote = false;
-    for (let row = 0, col = 0, c = 0; c < str.length; c++) {
-      let cc = str[c], nc = str[c + 1];
-      arr[row] = arr[row] || [];
-      arr[row][col] = arr[row][col] || '';
-      if (cc == '"' && quote && nc == '"') { arr[row][col] += cc; ++c; continue; }
-      if (cc == '"') { quote = !quote; continue; }
-      if (cc == ',' && !quote) { ++col; continue; }
-      if (cc == '\r' && nc == '\n' && !quote) { ++row; col = 0; ++c; continue; }
-      if (cc == '\n' && !quote) { ++row; col = 0; continue; }
-      if (cc == '\r' && !quote) { ++row; col = 0; continue; }
-      arr[row][col] += cc;
-    }
-    return arr;
-  }
-
-  // ==========================================
-  // ОЦЕНКИ (SUPABASE)
-  // ==========================================
-  async function loadGrades() {
-    const { data, error } = await sb.from('grades').select('*').order('created_at', { ascending: false });
-    if (!error) {
-      allGrades = data || [];
-      document.getElementById('stat-grades').textContent = allGrades.length;
-      renderGrades();
-    }
-  }
-
-  function getGradeClass(val) {
-    const num = parseInt(val, 10);
-    if (!isNaN(num)) {
-      if (num >= 8) return 'score-high';
-      if (num >= 5) return 'score-mid';
-      return 'score-low';
-    }
-    if (val === 'Зачёт') return 'score-high';
-    if (val === 'Незачёт' || val === 'Н') return 'score-low';
-    return 'score-mid';
-  }
-
-  function renderGrades() {
-    const stFilter = document.getElementById('filter-grade-student').value;
-    const subFilter = document.getElementById('filter-grade-subject').value;
-    const list = document.getElementById('grades-list');
-
-    const filtered = allGrades.filter(g =>
-      (!stFilter || g.student_name === stFilter) &&
-      (!subFilter || g.subject === subFilter)
-    );
-
-    if (!filtered.length) {
-      list.innerHTML = '<div class="empty-state">Оценок по выбранному фильтру пока нет</div>';
-      return;
-    }
-
-    list.innerHTML = filtered.map(g => {
-      const cls = getGradeClass(g.grade);
-      const isNum = !isNaN(parseInt(g.grade, 10));
-      const label = isNum ? `${escapeHtml(g.grade)} / 10` : escapeHtml(g.grade);
-      return `
-        <div class="card">
-          <div class="card-top">
-            <div>
-              <div class="card-title">${escapeHtml(g.student_name)}</div>
-              <div class="card-sub">
-                <i data-lucide="book-open" style="width:12px;height:12px;"></i>
-                <span>${escapeHtml(g.subject)}</span>
-              </div>
-            </div>
-            <span class="score-badge ${cls}">${label}</span>
-          </div>
-          ${g.comment ? `<div class="card-text">${escapeHtml(g.comment)}</div>` : ''}
-          ${isAdmin ? `
-            <div class="card-footer">
-              <button class="btn btn-ghost-danger" onclick="deleteRow('grades', ${g.id}, loadGrades)">
-                <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
-                <span>Удалить запись</span>
-              </button>
-            </div>` : ''}
-        </div>
-      `;
-    }).join('');
-    lucide.createIcons();
-  }
-
-  async function addGrade() {
-    const student_name = document.getElementById('grade-student').value;
-    const subject = document.getElementById('grade-subject').value;
-    const grade = document.getElementById('grade-value').value;
-    const comment = document.getElementById('grade-comment').value.trim();
-
-    const { error } = await sb.from('grades').insert([{ student_name, subject, grade, comment }]);
-    if (!error) {
-      document.getElementById('grade-comment').value = '';
-      tg.HapticFeedback?.notificationOccurred('success');
-      loadGrades();
-      alert('Оценка выставлена');
-    } else {
-      alert('Ошибочка: ' + error.message);
-    }
-  }
-
-  // ==========================================
-  // ДЗ И ДЕДЛАЙНЫ (SUPABASE)
-  // ==========================================
-  async function loadTasks() {
-    const { data, error } = await sb.from('tasks').select('*').order('deadline', { ascending: true });
-    if (!error) {
-      allTasks = data || [];
-      document.getElementById('stat-tasks').textContent = allTasks.length;
-      renderTasks();
-    }
-  }
-
-  function renderTasks() {
-    const mode = document.getElementById('filter-task-mode').value;
-    const list = document.getElementById('tasks-list');
-    const filtered = mode === 'urgent' ? allTasks.filter(t => t.is_urgent) : allTasks;
-
-    if (!filtered.length) {
-      list.innerHTML = '<div class="empty-state">Домашних заданий пока нет</div>';
-      return;
-    }
-
-    list.innerHTML = filtered.map(t => `
-      <div class="card">
-        <div class="card-top">
-          <div>
-            <div class="card-title">${escapeHtml(t.subject)}</div>
-            <div class="card-sub">
-              <i data-lucide="clock" style="width:12px;height:12px;"></i>
-              <span>Срок до: ${t.deadline ? formatDate(t.deadline) : 'Без срока'}</span>
-            </div>
-          </div>
-          ${t.is_urgent ? `
-            <span class="urgent-pill">
-              <i data-lucide="alert-circle" style="width:12px;height:12px;"></i>
-              <span>СРОЧНО</span>
-            </span>` : ''}
-        </div>
-        <div class="card-text">${escapeHtml(t.description)}</div>
-        ${isAdmin ? `
-          <div class="card-footer">
-            <button class="btn btn-ghost-danger" onclick="deleteRow('tasks', ${t.id}, loadTasks)">
-              <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
-              <span>Удалить задание</span>
-            </button>
-          </div>` : ''}
-      </div>
-    `).join('');
-    lucide.createIcons();
-  }
-
-  async function addTask() {
-    const subject = document.getElementById('task-subject').value;
-    const description = document.getElementById('task-desc').value.trim();
-    const deadline = document.getElementById('task-deadline').value || null;
-    const is_urgent = document.getElementById('task-urgent').checked;
-
-    if (!description) return alert('Введи описание задания');
-
-    const { error } = await sb.from('tasks').insert([{ subject, description, deadline, is_urgent }]);
-    if (!error) {
-      document.getElementById('task-desc').value = '';
-      document.getElementById('task-urgent').checked = false;
-      tg.HapticFeedback?.notificationOccurred('success');
-      loadTasks();
-      alert('Успешно');
-    } else {
-      alert('Ошибка: ' + error.message);
-    }
-  }
-
-  // ==========================================
-  // СООБЩЕНИЯ ГРУППЕ (SUPABASE)
-  // ==========================================
-  async function loadNews() {
-    const { data, error } = await sb.from('announcements').select('*').order('created_at', { ascending: false });
-    if (!error) {
-      allNews = data || [];
-      renderNews();
-    }
-  }
-
-  function renderNews() {
-    const list = document.getElementById('news-list');
-    if (!allNews.length) {
-      list.innerHTML = '<div class="empty-state">Здесь пока пусто..., пока...</div>';
-      return;
-    }
-
-    list.innerHTML = allNews.map(n => `
-      <div class="card">
-        <div class="card-top">
-          <div>
-            <div class="card-title">${escapeHtml(n.title)}</div>
-            <div class="card-sub">
-              <i data-lucide="calendar" style="width:12px;height:12px;"></i>
-              <span>${new Date(n.created_at).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' })}</span>
-            </div>
+          <div class="l-room">
+            ${l.link ? `<a href="${esc(l.link)}" target="_blank" class="onl-btn"><i data-lucide="video" style="width:12px;height:12px;"></i>Войти</a>` : ''}
+            <span style="font-size:11px;font-weight:700;">${esc(l.room||'—')}</span>
           </div>
         </div>
-        <div class="card-text">${escapeHtml(n.body)}</div>
-        ${isAdmin ? `
-          <div class="card-footer">
-            <button class="btn btn-ghost-danger" onclick="deleteRow('announcements', ${n.id}, loadNews)">
-              <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
-              <span>Удалить пост</span>
-            </button>
-          </div>` : ''}
-      </div>
-    `).join('');
-    lucide.createIcons();
+      `).join('')}
+    </div>
+  `).join('');
+  lucide.createIcons();
+}
+
+function parseCSV(s) {
+  const a=[]; let q=false;
+  for(let r=0,c=0,i=0;i<s.length;i++){
+    let ch=s[i],nx=s[i+1]; a[r]=a[r]||[]; a[r][c]=a[r][c]||'';
+    if(ch=='"'&&q&&nx=='"'){a[r][c]+=ch;++i;continue}
+    if(ch=='"'){q=!q;continue}
+    if(ch==','&&!q){++c;continue}
+    if((ch=='\r'&&nx=='\n'||ch=='\n'||ch=='\r')&&!q){++r;c=0;if(ch=='\r'&&nx=='\n')++i;continue}
+    a[r][c]+=ch;
   }
+  return a;
+}
 
-  async function addNews() {
-    const title = document.getElementById('news-title').value.trim();
-    const body = document.getElementById('news-body').value.trim();
-    if (!title || !body) return alert('Заполни заголовок и текст');
+function fillSelect(id, arr, keep) {
+  const s = document.getElementById(id);
+  if (!keep) s.innerHTML = '';
+  arr.forEach(v => { const o=document.createElement('option'); o.value=v; o.textContent=v; s.appendChild(o); });
+}
 
-    const { error } = await sb.from('announcements').insert([{ title, body }]);
-    if (!error) {
-      document.getElementById('news-title').value = '';
-      document.getElementById('news-body').value = '';
-      tg.HapticFeedback?.notificationOccurred('success');
-      loadNews();
-      alert('Объявление опубликовано');
-    } else {
-      alert('Ошибка: ' + error.message);
-    }
-  }
+function swTab(id, title, btn) {
+  document.querySelectorAll('.sec').forEach(x=>x.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  document.querySelectorAll('#b-nav button').forEach(x=>x.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('hd-title').textContent = title;
+  lucide.createIcons();
+}
 
-  // ==========================================
-  // УТИЛИТЫ СТАРОСТЫ
-  // ==========================================
-  function renderRoster() {
-    const box = document.getElementById('admin-roster-list');
-    box.innerHTML = STUDENTS.map((st, idx) => `
-      <div class="roster-item">
-        <span><strong style="color:var(--text-muted);margin-right:6px;">${idx + 1}.</strong>${escapeHtml(st)}</span>
-      </div>
-    `).join('');
-  }
+function swAdmin(id, btn) {
+  document.querySelectorAll('.a-pan').forEach(x=>x.classList.remove('active'));
+  document.getElementById('ap-'+id).classList.add('active');
+  document.querySelectorAll('.a-tab').forEach(x=>x.classList.remove('active'));
+  btn.classList.add('active');
+}
 
-  function copyRoster() {
-    const text = STUDENTS.map((s, i) => `${i + 1}. ${s}`).join('\n');
-    navigator.clipboard.writeText(text).then(() => {
-      alert('Список группы ПД-925/4 скопирован в буфер обмена');
-    });
-  }
+async function delRow(tbl, id, cb) {
+  if (!confirm('Удалить запись?')) return;
+  await sb.from(tbl).delete().eq('id', id);
+  cb();
+}
 
-  function forceSyncAll() {
-    localStorage.removeItem('ngok_schedule_cache_v4');
-    loadSchedule(true);
-    loadGrades();
-    loadTasks();
-    loadNews();
-    alert('Кэш очищен, данные синхронизированы');
-  }
+function esc(s) {
+  return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
 
-  async function deleteRow(table, id, callback) {
-    if (!confirm('Удалить выбранную запись?')) return;
-    const { error } = await sb.from(table).delete().eq('id', id);
-    if (!error) callback();
-  }
+function escAttr(s) {
+  return String(s||'').replace(/['"\\]/g, '');
+}
 
-  function formatDate(dateStr) {
-    const [y, m, d] = dateStr.split('-');
-    return `${d}.${m}.${y}`;
-  }
-
-  function escapeHtml(str) {
-    if (!str) return '';
-    return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
-  }
-
-  initApp();
+initApp();
 </script>
 </body>
 </html>
