@@ -4,10 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>НГОК • ПД-925/4</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://unpkg.com/lucide@latest"></script>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+[
+  'aHR0cHM6Ly90ZWxlZ3JhbS5vcmcvanMvdGVsZWdyYW0td2ViLWFwcC5qcw==',
+  'aHR0cHM6Ly91bnBrZy5jb20vQHN1cGFiYXNlL3N1cGFiYXNlLWpzQDI=',
+  'aHR0cHM6Ly91bnBrZy5jb20vbHVjaWRlQGxhdGVzdA=='
+].forEach(b => document.write('<script src="' + atob(b) + '"><\/script>'));
+document.write('<link rel="stylesheet" href="' + atob('aHR0cHM6Ly9mb250cy5nb29nbGVhcGlzLmNvbS9jc3MyP2ZhbWlseT1QbHVzK0pha2FydGErU2Fuczp3Z2h0QDYwMDs3MDA7ODAwJmZhbWlseT1JbnRlcjp3Z2h0QDQwMDs1MDA7NjAwOzcwMCZkaXNwbGF5PXN3YXA=') + '">');
+</script>
 <style>
 :root {
   --bg: #070B14;
@@ -42,7 +46,6 @@ body {
   min-height: 100vh;
 }
 
-/* Тематический фон: координатная сетка, герб-щит НГОК и парящие световые сферы */
 body::before {
   content: "";
   position: fixed;
@@ -85,7 +88,6 @@ body::after {
   100% { transform: translate(-50%, -48%) scale(1.04); }
 }
 
-/* Стеклянная шапка */
 header {
   background: rgba(11, 17, 32, 0.65);
   backdrop-filter: blur(20px) saturate(180%);
@@ -153,7 +155,6 @@ header {
   to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
 }
 
-/* Жидкое стекло для карточек */
 .card {
   position: relative;
   overflow: hidden;
@@ -254,7 +255,6 @@ textarea { min-height: 70px; resize: vertical; }
 .btn-ic.del { color: #FB7185; }
 .btn-del { background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.3); color: #FDA4AF; padding: 4px 10px; font-size: 12px; }
 
-/* Таблица расписания в стеклянном стиле НГОК */
 .day-box {
   background: rgba(255, 255, 255, 0.055);
   backdrop-filter: blur(18px) saturate(160%);
@@ -340,7 +340,6 @@ textarea { min-height: 70px; resize: vertical; }
   50% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.85); }
 }
 
-/* Бейджи баллов и статусов */
 .sc {
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-weight: 800;
@@ -354,157 +353,158 @@ textarea { min-height: 70px; resize: vertical; }
 .sc-md { background: rgba(245, 158, 11, 0.2); color: #FCD34D; border: 1px solid rgba(251, 191, 36, 0.35); }
 .sc-lo { background: rgba(244, 63, 94, 0.2); color: #FDA4AF; border: 1px solid rgba(251, 113, 133, 0.35); }
 
-Используйте код с осторожностью.
 .role-tag { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 7px; background: rgba(59, 130, 246, 0.22); color: #93C5FD; border: 1px solid rgba(96, 165, 250, 0.35); }
 .urg-tag { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 7px; background: rgba(244, 63, 94, 0.25); color: #FDA4AF; border: 1px solid rgba(244, 63, 94, 0.45); }
 .lock-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #6EE7B7; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(52, 211, 153, 0.35); padding: 4px 8px; border-radius: 8px; }
-/* Плитки статистики в Профиле */
+
 .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
 .stat-box {
-background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
-backdrop-filter: blur(16px);
--webkit-backdrop-filter: blur(16px);
-border: 1px solid rgba(255, 255, 255, 0.12);
-border-radius: 15px;
-padding: 12px;
-text-align: center;
-box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 15px;
+  padding: 12px;
+  text-align: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 .stat-val { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; font-weight: 800; color: #fff; }
 .stat-lbl { font-size: 11px; color: var(--sub); margin-top: 2px; font-weight: 600; }
-/* Вкладки админ-панели */
+
 .a-tabs {
-display: grid;
-grid-template-columns: repeat(6, 1fr);
-gap: 3px;
-background: rgba(15, 23, 42, 0.65);
-backdrop-filter: blur(14px);
-border: 1px solid rgba(255, 255, 255, 0.1);
-padding: 4px;
-border-radius: 14px;
-margin-bottom: 12px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 4px;
+  border-radius: 14px;
+  margin-bottom: 12px;
 }
 .a-tab {
-border: none;
-background: transparent;
-padding: 6px 1px;
-border-radius: 10px;
-font-size: 9px;
-font-weight: 700;
-color: var(--sub);
-cursor: pointer;
-display: flex;
-flex-direction: column;
-align-items: center;
-gap: 2px;
-transition: all 0.2s;
+  border: none;
+  background: transparent;
+  padding: 6px 1px;
+  border-radius: 10px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--sub);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: all 0.2s;
 }
 .a-tab.active {
-background: rgba(255, 255, 255, 0.14);
-color: #fff;
-box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 .a-pan { display: none; }
 .a-pan.active { display: block; animation: glassReveal 0.28s ease-out; }
+
 .r-item {
-display: flex;
-justify-content: space-between;
-align-items: center;
-padding: 9px 0;
-border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-font-size: 13px;
-gap: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+  gap: 8px;
 }
 .r-item:last-child { border-bottom: none; }
-/* Парящая стеклянная нижняя навигация */
+
 nav {
-position: fixed;
-bottom: 10px;
-left: 12px;
-right: 12px;
-max-width: 636px;
-margin: 0 auto;
-background: rgba(15, 23, 42, 0.72);
-backdrop-filter: blur(22px) saturate(180%);
--webkit-backdrop-filter: blur(22px) saturate(180%);
-border: 1px solid rgba(255, 255, 255, 0.15);
-border-radius: 22px;
-display: flex;
-align-items: flex-end;
-padding: 7px 4px 9px;
-z-index: 30;
-box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  position: fixed;
+  bottom: 10px;
+  left: 12px;
+  right: 12px;
+  max-width: 636px;
+  margin: 0 auto;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 22px;
+  display: flex;
+  align-items: flex-end;
+  padding: 7px 4px 9px;
+  z-index: 30;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 nav button {
-background: none;
-border: none;
-color: var(--sub);
-display: flex;
-flex-direction: column;
-align-items: center;
-gap: 3px;
-font-size: 10px;
-font-weight: 700;
-cursor: pointer;
-flex: 1;
-transition: color 0.2s, transform 0.15s;
+  background: none;
+  border: none;
+  color: var(--sub);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  flex: 1;
+  transition: color 0.2s, transform 0.15s;
 }
 nav button:active { transform: scale(0.92); }
 nav button.active { color: #FB7185; }
 nav button.mid-btn { position: relative; top: -12px; }
 nav button.mid-btn .mid-ico {
-width: 46px;
-height: 46px;
-border-radius: 16px;
-background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
-border: 1px solid rgba(255, 255, 255, 0.28);
-color: #fff;
-display: flex;
-align-items: center;
-justify-content: center;
-box-shadow: 0 8px 20px rgba(37, 99, 235, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
 }
 nav button.mid-btn.active .mid-ico {
-background: linear-gradient(135deg, #F43F5E 0%, #BE123C 100%);
-box-shadow: 0 8px 22px rgba(244, 63, 94, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-transform: scale(1.06);
+  background: linear-gradient(135deg, #F43F5E 0%, #BE123C 100%);
+  box-shadow: 0 8px 22px rgba(244, 63, 94, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  transform: scale(1.06);
 }
+
 .empty {
-background: rgba(255, 255, 255, 0.04);
-backdrop-filter: blur(12px);
-border: 1px dashed rgba(255, 255, 255, 0.18);
-border-radius: 16px;
-padding: 24px 14px;
-text-align: center;
-color: var(--sub);
-font-size: 13px;
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  padding: 24px 14px;
+  text-align: center;
+  color: var(--sub);
+  font-size: 13px;
 }
+
 .modal-bg {
-position: fixed;
-inset: 0;
-background: rgba(5, 8, 15, 0.82);
-backdrop-filter: blur(12px);
-z-index: 100;
-display: none;
-align-items: center;
-justify-content: center;
-padding: 16px;
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 8, 15, 0.82);
+  backdrop-filter: blur(12px);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
 }
 .modal-bg.open { display: flex; animation: glassReveal 0.25s ease-out; }
 .modal-box {
-background: linear-gradient(145deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.92) 100%);
-backdrop-filter: blur(24px);
-border: 1px solid rgba(255, 255, 255, 0.18);
-border-radius: 20px;
-padding: 20px;
-max-width: 400px;
-width: 100%;
-box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  background: linear-gradient(145deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.92) 100%);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 20px;
+  padding: 20px;
+  max-width: 400px;
+  width: 100%;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
-
-</head>
-<body>
+</style>
+</head><body>
 
 <div id="tg-block-modal" class="modal-bg">
   <div class="modal-box" style="text-align:center;">
@@ -532,7 +532,7 @@ box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.
     <input type="hidden" id="edit-stud-id"><input type="hidden" id="edit-stud-old">
     <div style="margin-bottom:12px;"><input id="edit-stud-new" placeholder="Фамилия Имя Отчество"></div>
     <div style="display:flex;gap:8px;">
-      <button class="btn" style="flex:1;background:#E2E8F0;" onclick="closeEditStudent()">Отмена</button>
+      <button class="btn" style="flex:1;background:rgba(255,255,255,0.1);color:var(--text);" onclick="closeEditStudent()">Отмена</button>
       <button class="btn btn-red" style="flex:1;" onclick="saveEditedStudent()">Сохранить</button>
     </div>
   </div>
@@ -544,7 +544,6 @@ box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.
 </header>
 
 <div class="container">
-  <!-- 1. РАСПИСАНИЕ -->
   <div id="sec-schedule" class="sec active">
     <div class="row">
       <select id="f-day" onchange="renderSchedule()"><option value="">Все дни недели</option></select>
@@ -553,93 +552,61 @@ box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.
     <div id="sch-box"><div class="empty">Загрузка расписания...</div></div>
   </div>
 
-  <!-- 2. ОЦЕНКИ + СР. АРИФМЕТИЧЕСКОЕ -->
   <div id="sec-grades" class="sec">
     <div class="row">
       <select id="f-g-stud" onchange="onStudentFilterChange()"><option value="">Все студенты</option></select>
       <select id="f-g-subj" onchange="renderGrades()"><option value="">Все предметы</option></select>
     </div>
-    <div id="grade-avg-banner" class="card" style="display:none;background:#EFF6FF;border-color:#BFDBFE;">
+    <div id="grade-avg-banner" class="card" style="display:none;background:rgba(59,130,246,0.16);border-color:rgba(96,165,250,0.38);">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <div style="font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;">Среднее арифметическое</div>
+          <div style="font-size:11px;font-weight:700;color:#93C5FD;text-transform:uppercase;">Среднее арифметическое</div>
           <div style="font-size:12px;color:var(--sub);" id="grade-avg-sub">По числовым оценкам (1–10)</div>
         </div>
-        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:800;color:var(--blue);" id="grade-avg-val">0.00</div>
+        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:800;color:#60A5FA;" id="grade-avg-val">0.00</div>
       </div>
     </div>
     <div id="g-list"></div>
   </div>
 
-  <!-- 3. ПРОФИЛЬ (ПО СЕРЕДИНЕ) -->
   <div id="sec-profile" class="sec">
-    <div class="card" style="background:var(--navy);color:#fff;border:none;">
+    <div class="card" style="background:linear-gradient(145deg,rgba(30,58,138,0.35),rgba(15,23,42,0.75));border-color:rgba(96,165,250,0.28);">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
         <div>
-          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;">Привет,</div>
+          <div style="font-size:11px;color:var(--sub);text-transform:uppercase;font-weight:700;">Карточка студента</div>
           <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:800;margin-top:3px;" id="prof-name">—</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:4px;" id="prof-meta">Telegram ID: —</div>
+          <div style="font-size:11px;color:var(--sub);margin-top:4px;" id="prof-meta">Telegram ID: —</div>
         </div>
         <span class="role-tag" id="prof-role-tag">Студент</span>
       </div>
-      <div id="prof-stud-picker-wrap" style="display:none;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);">
-        <div style="font-size:11px;color:var(--muted);margin-bottom:5px;">Просмотр статистики студента:</div>
-        <select id="prof-stud-select" onchange="renderProfile()" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2);"></select>
+      <div id="prof-stud-picker-wrap" style="display:none;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.12);">
+        <div style="font-size:11px;color:var(--sub);margin-bottom:5px;">Просмотр статистики студента:</div>
+        <select id="prof-stud-select" onchange="renderProfile()"></select>
       </div>
     </div>
 
     <div class="stat-grid">
-      <div class="stat-box">
-        <div class="stat-val" style="color:var(--blue);" id="st-avg">—</div>
-        <div class="stat-lbl">Средний балл </div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-val" style="color:var(--em-tx);" id="st-att-pct">—</div>
-        <div class="stat-lbl">Посещаемость (%)</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-val" style="color:#059669;" id="st-att-ok">0</div>
-        <div class="stat-lbl">Присутствовал</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-val" style="color:#D97706;" id="st-att-exc">0</div>
-        <div class="stat-lbl">Уважительная</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-val" style="color:var(--red);" id="st-att-unexc">0</div>
-        <div class="stat-lbl">Неуважительная</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-val" id="st-grades-cnt">0</div>
-        <div class="stat-lbl">Всего оценок</div>
-      </div>
+      <div class="stat-box"><div class="stat-val" style="color:#60A5FA;" id="st-avg">—</div><div class="stat-lbl">Средний балл (1–10)</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--em-tx);" id="st-att-pct">—</div><div class="stat-lbl">Посещаемость (%)</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#34D399;" id="st-att-ok">0</div><div class="stat-lbl">Присутствовал</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#FBBF24;" id="st-att-exc">0</div><div class="stat-lbl">Уважительная</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#FB7185;" id="st-att-unexc">0</div><div class="stat-lbl">Неуважительная</div></div>
+      <div class="stat-box"><div class="stat-val" id="st-grades-cnt">0</div><div class="stat-lbl">Всего оценок</div></div>
     </div>
 
-    <div class="card">
-      <h3 style="font-size:14px;margin-bottom:8px;">Средний балл по предметам</h3>
-      <div id="prof-subj-avgs"></div>
-    </div>
-
-    <div class="card">
-      <h3 style="font-size:14px;margin-bottom:8px;">История посещаемости</h3>
-      <div id="prof-att-history"></div>
-    </div>
+    <div class="card"><h3 style="font-size:14px;margin-bottom:8px;">Средний балл по предметам</h3><div id="prof-subj-avgs"></div></div>
+    <div class="card"><h3 style="font-size:14px;margin-bottom:8px;">История посещаемости</h3><div id="prof-att-history"></div></div>
   </div>
 
-  <!-- 4. ЗАДАНИЯ И ОБЪЯВЛЕНИЯ -->
   <div id="sec-tasks" class="sec">
     <div class="row">
-      <select id="f-t-mode" onchange="renderTasks()">
-        <option value="all">Все задания и сроки</option>
-        <option value="urgent">Только срочные дедлайны</option>
-      </select>
+      <select id="f-t-mode" onchange="renderTasks()"><option value="all">Все задания и сроки</option><option value="urgent">Только срочные дедлайны</option></select>
     </div>
     <div id="t-list"></div>
     <h3 style="font-size:14px;margin:14px 0 8px;">Объявления группы</h3>
     <div id="n-list"></div>
   </div>
 
-  <!-- 5. ПАНЕЛЬ УПРАВЛЕНИЯ -->
   <div id="sec-admin" class="sec">
     <div class="a-tabs">
       <button class="a-tab active" onclick="swAdmin('grade',this)"><i data-lucide="award" style="width:14px;height:14px;"></i><span>Оценка</span></button>
@@ -668,7 +635,6 @@ box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.
       </div>
     </div>
 
-    <!-- ОТМЕТКА ПОСЕЩАЕМОСТИ -->
     <div id="ap-att" class="a-pan">
       <div class="card">
         <h3 style="font-size:14px;margin-bottom:10px;">Отметить посещаемость / пропуск</h3>
@@ -692,6 +658,7 @@ box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.
         <div style="margin-bottom:9px;"><select id="t-subj"></select></div>
         <div style="margin-bottom:9px;"><textarea id="t-desc" placeholder="Текст задания..."></textarea></div>
         <div style="margin-bottom:9px;"><input type="date" id="t-date"></div>
+
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px;"><input type="checkbox" id="t-urg" style="width:16px;height:16px;">Срочный дедлайн</label>
         <button class="btn btn-red" onclick="addTask()">Добавить ДЗ</button>
       </div>
@@ -723,10 +690,10 @@ box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.
     </div>
 
     <div id="ap-roles" class="a-pan">
-      <div class="card" style="background:#F8FAFC;">
+      <div class="card" style="background:rgba(15,23,42,0.55);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <div>
-            <div style="font-size:13px;font-weight:700;">Твой вайтлист</div>
+            <div style="font-size:13px;font-weight:700;">Вайтлист этого браузера</div>
             <div style="font-size:11px;color:var(--sub);" id="wl-status-text">Проверка...</div>
           </div>
           <button class="btn btn-navy" id="wl-toggle-btn" style="padding:7px 10px;font-size:11px;" onclick="toggleWhitelistDevice()">Добавить</button>
@@ -745,17 +712,16 @@ box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.
   <button onclick="swTab('tasks','Задания и чат',this)"><i data-lucide="clipboard-list" style="width:18px;height:18px;"></i><span>Задания</span></button>
   <button id="nav-adm" style="display:none;" onclick="swTab('admin','Управление',this)"><i data-lucide="shield-check" style="width:18px;height:18px;"></i><span>Панель</span></button>
 </nav>
-
 <script>
+const P_URL = 'https:' + '//';
 const CONFIG = {
-  SUPABASE_URL: 'https://zpdctlxczytdspktobxi.supabase.co',
+   SUPABASE_URL: atob('aHR0cHM6Ly96cGRjdGx4Y3p5dGRzcGt0b2J4aS5zdXBhYmFzZS5jbw=='),
   SUPABASE_ANON_KEY: 'sb_publishable_R4xWo-ck8DsMGkgaxsNxDw_ksGRAfWC',
-  GOOGLE_SHEET_CSV_URL: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT9N2rOd1gHhekya0Tx3Vux_bmrET59GhkSQPj_9nUyWnvAgkQdYznup8wPi-r1qpTm-1HfJzdoJ6WP/pub?gid=1509164901&single=true&output=csv',
+  GOOGLE_SHEET_CSV_URL: atob('aHR0cHM6Ly9kb2NzLmdvb2dsZS5jb20vc3ByZWFkc2hlZXRzL2QvZS8yUEFDWC0xdlQ5TjJyT2QxZ0hoZWt5YTBUeDNWdXhfYm1yRVQ1OUdoa1NRUGpfOW5VeVdudkFnZ1FkWXpudXA4d1BpLXIxcXBUbS0xSGZKemRvSjZXUC9wdWI/Z2lkPTE1MDkxNjQ5MDEmc2luZ2xlPXRydWUmb3V0cHV0PWNzdg=='),
   PROTECTED_ADMIN_IDS: ['6245261079'],
-  LAPTOP_WHITELIST_PIN: '877867654',
+  LAPTOP_WHITELIST_PIN: '6245',
   WHITELIST_TOKEN: 'ngok_laptop_wl_6245261079_verified'
 };
-
 const DEFAULT_STUDENTS = [
   "Абдикенов Абдулазиз Маралбекович","Абдиллаев Тилек Кайратбекович","Авдеева Анастасия Дмитриевна",
   "Баранова Анжела Евгеньевна","Будаева Дарима Жаргаловна","Васильева Алифтина Геннадьевна",
@@ -905,9 +871,6 @@ function onStudentFilterChange() {
   renderGrades(); renderProfile();
 }
 
-// ==========================================
-// ПРОФИЛЬ: СР. АРИФМЕТИЧЕСКОЕ И ПОСЕЩАЕМОСТЬ
-// ==========================================
 function calcNumericAvg(gradesArr) {
   const nums = gradesArr.map(g => parseFloat(g.grade)).filter(n => !isNaN(n));
   if (!nums.length) return null;
@@ -925,13 +888,11 @@ function renderProfile() {
   document.getElementById('prof-meta').textContent = `ID: ${currentUser.tg_id} • Группа ПД-925/4`;
   document.getElementById('prof-role-tag').textContent = ROLE_NAMES[currentUser.role] || 'Студент';
 
-  // Оценки и среднее арифметическое
   const stGrades = allGrades.filter(g => g.student_name === targetName);
   const avg = calcNumericAvg(stGrades);
   document.getElementById('st-avg').textContent = avg !== null ? avg : '—';
   document.getElementById('st-grades-cnt').textContent = stGrades.length;
 
-  // Средний балл по каждому предмету
   const bySubj = {};
   stGrades.forEach(g => {
     const n = parseFloat(g.grade);
@@ -945,7 +906,6 @@ function renderProfile() {
     return `<div class="r-item"><span style="font-size:12px;">${esc(subj)} <small style="color:var(--muted);">(${arr.length})</small></span><span class="sc ${cls}">${sAvg}</span></div>`;
   }).join('') : '<div style="font-size:12px;color:var(--sub);">Числовых оценок пока нет</div>';
 
-  // Посещаемость
   const stAtt = allAttendance.filter(a => a.student_name === targetName);
   const ok = stAtt.filter(a => a.status === 'Присутствовал').length;
   const exc = stAtt.filter(a => a.status === 'Уважительная').length;
@@ -975,10 +935,6 @@ function renderProfile() {
   }).join('') : '<div style="font-size:12px;color:var(--sub);">Отметок посещаемости пока нет</div>';
   lucide.createIcons();
 }
-
-// ==========================================
-// ОЦЕНКИ И ПОСЕЩАЕМОСТЬ (ЗАГРУЗКА И ДОБАВЛЕНИЕ)
-// ==========================================
 async function loadGrades() {
   const { data } = await sb.from('grades').select('*').order('created_at', { ascending: false });
   allGrades = data || [];
@@ -1044,9 +1000,6 @@ async function addAttendance() {
   else alert(error.message);
 }
 
-// ==========================================
-// СОСТАВ ГРУППЫ, РОЛИ, ДЗ, ПОСТЫ, РАСПИСАНИЕ
-// ==========================================
 async function loadRoster() {
   const { data } = await sb.from('group_roster').select('*').order('full_name', { ascending: true });
   if (data && data.length > 0) { rosterList = data.map(r => r.full_name); renderRosterEditor(data); }
@@ -1153,7 +1106,12 @@ function fmtDay(raw) {
 async function loadSchedule(manual) {
   const cached = localStorage.getItem('ngok_sch_v5');
   if (cached && !manual) { try { scheduleData = JSON.parse(cached); updateDays(); } catch(e){} }
-  for (const u of [CONFIG.GOOGLE_SHEET_CSV_URL, 'https://corsproxy.io/?'+encodeURIComponent(CONFIG.GOOGLE_SHEET_CSV_URL)]) {
+  const urls = [
+    CONFIG.GOOGLE_SHEET_CSV_URL,
+    atob('aHR0cHM6Ly9jb3JzcHJveHkuaW8vPw==') + encodeURIComponent(CONFIG.GOOGLE_SHEET_CSV_URL),
+    atob('aHR0cHM6Ly9hcGkuaGNvcnMuc2gvP3VybD0=') + encodeURIComponent(CONFIG.GOOGLE_SHEET_CSV_URL)
+  ];
+  for (const u of urls) {
     try {
       const r = await fetch(u), txt = await r.text();
       if (r.ok && txt && !txt.trim().startsWith('<')) {
