@@ -82,27 +82,39 @@
     }
 
     /* Красивые карточки расписания */
-    .day-block { margin-bottom: 18px; }
+    .day-block { margin-bottom: 20px; }
     .day-title {
       font-size: 15px; font-weight: 700; color: var(--btn);
-      margin-bottom: 8px; padding-left: 4px; text-transform: capitalize;
+      margin-bottom: 10px; padding-left: 4px; text-transform: capitalize;
     }
     .lesson-card {
       background: var(--secondary-bg);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 8px;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
       border-left: 4px solid var(--btn);
       border-top: 1px solid var(--border);
       border-right: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
     }
-    .lesson-top { display: flex; justify-content: space-between; font-size: 12px; color: var(--hint); margin-bottom: 4px; font-weight: 600; }
-    .lesson-subject { font-size: 14px; font-weight: 600; margin-bottom: 4px; line-height: 1.35; }
-    .lesson-teacher { font-size: 12px; color: var(--hint); }
+    .lesson-top {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: var(--hint); margin-bottom: 6px; font-weight: 600;
+    }
+    .lesson-time { display: flex; align-items: center; gap: 6px; }
+    .pair-num {
+      background: var(--btn); color: var(--btn-text);
+      padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700;
+    }
+    .lesson-subject { font-size: 15px; font-weight: 700; margin-bottom: 6px; line-height: 1.35; }
+    .lesson-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 6px; margin-top: 4px;
+    }
+    .lesson-teacher { font-size: 13px; color: var(--hint); }
     .room-badge {
-      background: var(--bg); padding: 2px 6px; border-radius: 6px;
-      border: 1px solid var(--border); color: var(--text); font-weight: 600;
+      background: var(--bg); padding: 2px 8px; border-radius: 6px;
+      border: 1px solid var(--border); color: var(--text); font-weight: 600; font-size: 12px;
     }
 
     nav {
@@ -160,20 +172,13 @@
       <div class="form-group">
         <label>Оценка / Статус</label>
         <select id="grade-value">
-          <option value="10">10</option>
-          <option value="9">9</option>
-          <option value="8">8</option>
-          <option value="7">7</option>
-          <option value="6">6</option>
-          <option value="5">5</option>
-          <option value="4">4</option>
-          <option value="3">3</option>
-          <option value="2">2</option>
-          <option value="1">1</option>
+          <option value="5">5 (Отлично)</option>
+          <option value="4">4 (Хорошо)</option>
+          <option value="3">3 (Удовлетворительно)</option>
+          <option value="2">2 (Неудовлетворительно)</option>
           <option value="Зачёт">Зачёт</option>
           <option value="Незачёт">Незачёт</option>
-          <option value="Н">Н</option>
-          <option value="Автомат">Автомат</option>
+          <option value="Н">Н (Неявка)</option>
         </select>
       </div>
       <div class="form-group">
@@ -335,6 +340,16 @@
     "Физическая культура / Адаптивная физическая культура"
   ].sort((a, b) => a.localeCompare(b, 'ru'));
 
+  const PAIR_TIMES = {
+    '1': '08:30 - 10:00',
+    '2': '10:00 - 11:30',
+    '3': '11:50 - 13:20',
+    '4': '13:30 - 15:00',
+    '5': '15:20 - 16:50',
+    '6': '17:00 - 18:30',
+    '7': '18:40 - 20:10'
+  };
+
   // ==========================================
   // ИНИЦИАЛИЗАЦИЯ TELEGRAM И SUPABASE
   // ==========================================
@@ -394,8 +409,21 @@
   }
 
   // ==========================================
-  // 1. GOOGLE ТАБЛИЦЫ (УМНЫЙ ПАРСЕР РАСПИСАНИЯ)
+  // 1. GOOGLE ТАБЛИЦЫ (ТОЧНЫЙ ПАРСЕР ВАШЕЙ ТАБЛИЦЫ)
   // ==========================================
+  function cleanText(str) {
+    if (!str) return '';
+    return str.replace(/^[.,\s]+/, '').replace(/\s+/g, ' ').trim();
+  }
+
+  function isTimeStr(str) {
+    return /^\d{1,2}[.:]\d{2}\s*[-–]\s*\d{1,2}[.:]\d{2}$/.test(str);
+  }
+
+  function isPairNum(str) {
+    return /^\d{1,2}$/.test(str);
+  }
+
   async function loadSchedule() {
     const container = document.getElementById('schedule-container');
     container.innerHTML = '<div class="empty">Загрузка расписания...</div>';
@@ -409,6 +437,7 @@
       let currentDay = 'Без даты';
       const daysSet = new Set();
 
+      // Объединяем парные строки таблицы колледжа (строка времени + строка пары)
       for (let i = 0; i < rows.length; i++) {
         const r = rows[i].map(c => c.trim());
         if (r.every(c => !c)) continue;
@@ -420,15 +449,71 @@
         if (r[0]) {
           currentDay = r[0];
         }
-        daysSet.add(currentDay);
 
-        scheduleData.push({
-          day: currentDay,
-          col1: r[1] || '',
-          col2: r[2] || '',
-          col3: r[3] || '',
-          room: r[4] || ''
-        });
+        const c1 = r[1] || '';
+        const c2 = r[2] || '';
+        const c3 = r[3] || '';
+        const c4 = r[4] || '';
+
+        // Вариант А: Текущая строка содержит время (например "10.00-11.30"), а следующая — номер пары ("3") и предмет
+        if (isTimeStr(c1)) {
+          const nextRow = (i + 1 < rows.length) ? rows[i + 1].map(c => c.trim()) : null;
+          if (nextRow && isPairNum(nextRow[1]) && (!nextRow[0] || nextRow[0] === currentDay)) {
+            const pairNum = nextRow[1];
+            const time = c1.replace(/\./g, ':');
+            const subject = cleanText(nextRow[2]);
+            const teacher = cleanText(c2);
+            const room = cleanText(nextRow[4] || c4);
+
+            daysSet.add(currentDay);
+            scheduleData.push({ day: currentDay, pairNum, time, subject, teacher, room });
+            i++; // Пропускаем вторую строку этой пары, так как мы её уже объединили
+            continue;
+          } else {
+            // Если под строкой времени нет строки с номером пары, берём предмет из c3
+            let subj = cleanText(c3);
+            if (subj.startsWith('(') && subj.endsWith(')')) subj = subj.slice(1, -1).trim();
+            daysSet.add(currentDay);
+            scheduleData.push({
+              day: currentDay,
+              pairNum: '',
+              time: c1.replace(/\./g, ':'),
+              subject: subj,
+              teacher: cleanText(c2),
+              room: cleanText(c4)
+            });
+            continue;
+          }
+        }
+
+        // Вариант Б: Строка начинается сразу с номера пары (например "5" или "6") без отдельной строки времени сверху
+        if (isPairNum(c1)) {
+          const pairNum = c1;
+          const time = PAIR_TIMES[pairNum] || '';
+          const subject = cleanText(c2);
+          let teacher = '';
+
+          // Проверяем, указан ли преподаватель в следующей строке (если следующая строка имеет время и ФИО без предмета)
+          const nextRow = (i + 1 < rows.length) ? rows[i + 1].map(c => c.trim()) : null;
+          if (nextRow && isTimeStr(nextRow[1]) && (!nextRow[0] || nextRow[0] === currentDay)) {
+            teacher = cleanText(nextRow[2]);
+            // Проверяем, не относится ли nextRow к следующей паре (если после неё идёт строка с номером пары)
+            const afterNext = (i + 2 < rows.length) ? rows[i + 2].map(c => c.trim()) : null;
+            if (!afterNext || !isPairNum(afterNext[1])) {
+              i++; // Это была строка с ФИО для текущей пары
+            }
+          }
+
+          daysSet.add(currentDay);
+          scheduleData.push({
+            day: currentDay,
+            pairNum,
+            time,
+            subject,
+            teacher,
+            room: cleanText(c4)
+          });
+        }
       }
 
       const daySelect = document.getElementById('filter-day');
@@ -444,7 +529,7 @@
 
       renderSchedule();
     } catch (e) {
-      container.innerHTML = '<div class="empty">Не удалось загрузить таблицу. Убедитесь, что в Google Таблице включён доступ «Все, у кого есть ссылка».</div>';
+      container.innerHTML = '<div class="empty">Не удалось загрузить таблицу. Проверьте доступ «Все, у кого есть ссылка».</div>';
     }
   }
 
@@ -468,14 +553,17 @@
     for (const [day, lessons] of Object.entries(grouped)) {
       html += `<div class="day-block"><div class="day-title">📅 ${escapeHtml(day)}</div>`;
       lessons.forEach(l => {
-        const mainText = [l.col2, l.col3].filter(Boolean).join(' — ');
         html += `
           <div class="lesson-card">
             <div class="lesson-top">
-              <span>${l.col1 ? '⏰ ' + escapeHtml(l.col1) : 'Пара'}</span>
+              <div class="lesson-time">
+                ${l.pairNum ? `<span class="pair-num">${escapeHtml(l.pairNum)} пара</span>` : ''}
+                <span>${l.time ? '⏰ ' + escapeHtml(l.time) : ''}</span>
+              </div>
               ${l.room ? `<span class="room-badge">Ауд. ${escapeHtml(l.room)}</span>` : ''}
             </div>
-            <div class="lesson-subject">${escapeHtml(mainText || 'Нет данных')}</div>
+            <div class="lesson-subject">${escapeHtml(l.subject || 'Предмет не указан')}</div>
+            ${l.teacher ? `<div class="lesson-teacher">👤 ${escapeHtml(l.teacher)}</div>` : ''}
           </div>
         `;
       });
