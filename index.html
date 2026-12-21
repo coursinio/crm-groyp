@@ -619,6 +619,29 @@
     '7': '18.40-20.10'
   };
 
+  const WEEK_DAYS_MAP = {
+    '1': 'понедельник',
+    '2': 'вторник',
+    '3': 'среда',
+    '4': 'четверг',
+    '5': 'пятница',
+    '6': 'суббота',
+    '7': 'воскресенье'
+  };
+
+  function formatDayName(rawDay) {
+    if (!rawDay) return 'Без даты';
+    const match = String(rawDay).trim().match(/^День\s*(\d+)$/i);
+    if (match) {
+      const num = parseInt(match[1], 10);
+      const weekdayIndex = ((num - 1) % 6) + 1; // 6-дневная учебная неделя (Пн–Сб)
+      const weekNum = Math.floor((num - 1) / 6) + 1;
+      const dayName = WEEK_DAYS_MAP[String(weekdayIndex)] || rawDay;
+      return weekNum > 1 ? `${dayName} (${weekNum} нед.)` : dayName;
+    }
+    return rawDay;
+  }
+
   // ==========================================
   // ИНИЦИАЛИЗАЦИЯ TELEGRAM И SUPABASE
   // ==========================================
@@ -678,7 +701,7 @@
   }
 
   // ==========================================
-  // 1. GOOGLE ТАБЛИЦЫ (УМНЫЙ ПАРСЕР + ПРЕПОДАВАТЕЛИ)
+  // 1. GOOGLE ТАБЛИЦЫ (УМНЫЙ ПАРСЕР + ДНИ НЕДЕЛИ)
   // ==========================================
   function cleanText(str) {
     if (!str) return '';
@@ -747,7 +770,7 @@
       }
 
       if (r[0]) {
-        currentDay = r[0];
+        currentDay = formatDayName(r[0]);
       }
 
       const c1 = r[1] || '';
@@ -775,19 +798,17 @@
         const time = PAIR_TIMES[pairNum] || '';
         const room = c4;
 
-        // Если текущая строка похожа на предмет, проверяем следующую строку на преподавателя
         if (isSubjectLike(val)) {
           let teacher = '';
           const nextRow = (i + 1 < rows.length) ? rows[i + 1].map(c => cleanText(c)) : null;
           if (nextRow && nextRow[2] && !isSubjectLike(nextRow[2])) {
             teacher = nextRow[2];
-            i++; // пропускаем использованную строку преподавателя
+            i++;
           }
           result.push({ day: currentDay, pairNum, time, subject: val, teacher, room });
           continue;
         }
 
-        // Если вдруг предмет и преподаватель оказались в одной строке без разбиения
         if (val) {
           result.push({ day: currentDay, pairNum, time, subject: val, teacher: c3, room });
         }
@@ -797,7 +818,7 @@
       // Режим В: Строка со временем в c1
       if (isTimeStr(c1)) {
         const nextRow = (i + 1 < rows.length) ? rows[i + 1].map(c => cleanText(c)) : null;
-        if (nextRow && isPairNum(nextRow[1]) && (!nextRow[0] || nextRow[0] === currentDay)) {
+        if (nextRow && isPairNum(nextRow[1]) && (!nextRow[0] || formatDayName(nextRow[0]) === currentDay)) {
           const pairNum = nextRow[1];
           const time = c1;
           const subject = nextRow[2];
@@ -843,7 +864,7 @@
     const container = document.getElementById('schedule-container');
     const statusBar = document.getElementById('schedule-status');
 
-    const cached = localStorage.getItem('ngok_schedule_cache_v2');
+    const cached = localStorage.getItem('ngok_schedule_cache_v3');
     if (cached && !isManual) {
       try {
         scheduleData = JSON.parse(cached);
@@ -864,7 +885,7 @@
 
       if (parsed.length > 0) {
         scheduleData = parsed;
-        localStorage.setItem('ngok_schedule_cache_v2', JSON.stringify(scheduleData));
+        localStorage.setItem('ngok_schedule_cache_v3', JSON.stringify(scheduleData));
         updateDayFilterAndRender();
         const now = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
         statusBar.textContent = `Актуально на ${now}`;
