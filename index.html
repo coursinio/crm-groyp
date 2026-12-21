@@ -81,10 +81,29 @@
       font-size: 11px; padding: 2px 6px; border-radius: 6px; font-weight: 600;
     }
 
-    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { background: var(--secondary-bg); font-weight: 600; }
+    /* Красивые карточки расписания */
+    .day-block { margin-bottom: 18px; }
+    .day-title {
+      font-size: 15px; font-weight: 700; color: var(--btn);
+      margin-bottom: 8px; padding-left: 4px; text-transform: capitalize;
+    }
+    .lesson-card {
+      background: var(--secondary-bg);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 8px;
+      border-left: 4px solid var(--btn);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .lesson-top { display: flex; justify-content: space-between; font-size: 12px; color: var(--hint); margin-bottom: 4px; font-weight: 600; }
+    .lesson-subject { font-size: 14px; font-weight: 600; margin-bottom: 4px; line-height: 1.35; }
+    .lesson-teacher { font-size: 12px; color: var(--hint); }
+    .room-badge {
+      background: var(--bg); padding: 2px 6px; border-radius: 6px;
+      border: 1px solid var(--border); color: var(--text); font-weight: 600;
+    }
 
     nav {
       position: fixed; bottom: 0; left: 0; right: 0;
@@ -115,11 +134,13 @@
 
   <!-- 1. РАСПИСАНИЕ (GOOGLE ТАБЛИЦЫ) -->
   <div id="sec-schedule" class="section active">
-    <div class="card">
-      <div class="card-meta">Синхронизация с Google Таблицей</div>
-      <button class="primary" onclick="loadSchedule()" style="margin-top:6px;">🔄 Обновить расписание</button>
+    <div class="filter-row">
+      <select id="filter-day" onchange="renderSchedule()">
+        <option value="">Все дни недели</option>
+      </select>
+      <button class="primary" onclick="loadSchedule()" style="width:auto; padding: 10px 14px;">🔄</button>
     </div>
-    <div id="schedule-container" class="table-wrap">
+    <div id="schedule-container">
       <div class="empty">Загрузка расписания...</div>
     </div>
   </div>
@@ -151,8 +172,8 @@
           <option value="1">1</option>
           <option value="Зачёт">Зачёт</option>
           <option value="Незачёт">Незачёт</option>
-          <option value="Н">Н (Неявка)</option>
-          <option value="Автомат"></option>
+          <option value="Н">Н</option>
+          <option value="Автомат">Автомат</option>
         </select>
       </div>
       <div class="form-group">
@@ -232,7 +253,7 @@
   <button onclick="switchTab('grades', 'Журнал оценок', this)">
     <span class="icon">📊</span><span>Оценки</span>
   </button>
-  <button onclick="switchTab('tasks', 'ДЗ и дедлайны', this)">
+  <button onclick="switchTab('tasks', 'ДЗ и Дедлайны', this)">
     <span class="icon">📚</span><span>ДЗ / Сроки</span>
   </button>
   <button onclick="switchTab('news', 'Сообщения группе', this)">
@@ -242,17 +263,12 @@
 
 <script>
   // ==========================================
-  // НАСТРОЙКИ ПОДКЛЮЧЕНИЯ (ЗАПОЛНИТЕ СВОИ КЛЮЧИ SUPABASE И ID СТАРОСТЫ)
+  // НАСТРОЙКИ ПОДКЛЮЧЕНИЯ
   // ==========================================
-  const SHEET_DOMAIN = ['docs', 'google', 'com'].join('.');
-  const SHEET_PATH = ['spreadsheets', 'd', 'e', '2PACX-1vT9N2rOd1gHhekya0Tx3Vux_bmrET59GhkSQPj_9nUyWnvAgkQdYznup8wPi-r1qpTm-1HfJzdoJ6WP', 'pub'].join('/');
-  const FULL_SHEET_URL = `https://${SHEET_DOMAIN}/${SHEET_PATH}?gid=1509164901&single=true&output=csv`;
-
   const CONFIG = {
     SUPABASE_URL: 'https://zpdctlxczytdspktobxi.supabase.co',
     SUPABASE_ANON_KEY: 'sb_publishable_R4xWo-ck8DsMGkgaxsNxDw_ksGRAfWC',
-    GOOGLE_SHEET_CSV_URL: FULL_SHEET_URL,
-    // Telegram ID старосты (узнать можно через @userinfobot). Оставьте пустым, чтобы временно дать права всем для теста
+    GOOGLE_SHEET_CSV_URL: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT9N2rOd1gHhekya0Tx3Vux_bmrET59GhkSQPj_9nUyWnvAgkQdYznup8wPi-r1qpTm-1HfJzdoJ6WP/pub?gid=1509164901&single=true&output=csv',
     STAROSTA_TG_ID: '6245261079'
   };
 
@@ -329,6 +345,7 @@
   const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
 
   let isAdmin = false;
+  let scheduleData = [];
   let allGrades = [];
   let allTasks = [];
   let allNews = [];
@@ -377,34 +394,94 @@
   }
 
   // ==========================================
-  // 1. GOOGLE ТАБЛИЦЫ (РАСПИСАНИЕ)
+  // 1. GOOGLE ТАБЛИЦЫ (УМНЫЙ ПАРСЕР РАСПИСАНИЯ)
   // ==========================================
   async function loadSchedule() {
     const container = document.getElementById('schedule-container');
     container.innerHTML = '<div class="empty">Загрузка расписания...</div>';
     try {
-      const res = await fetch(CONFIG.GOOGLE_SHEET_CSV_URL);
+      const res = await fetch(CONFIG.GOOGLE_SHEET_CSV_URL + '&t=' + Date.now());
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const csvText = await res.text();
       const rows = parseCSV(csvText);
-      if (!rows.length) {
-        container.innerHTML = '<div class="empty">Таблица пуста</div>';
-        return;
+
+      scheduleData = [];
+      let currentDay = 'Без даты';
+      const daysSet = new Set();
+
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i].map(c => c.trim());
+        if (r.every(c => !c)) continue;
+
+        if (i === 0 && (r[0].toLowerCase().includes('дата') || r[1].toLowerCase().includes('время') || r[1].toLowerCase().includes('пара'))) {
+          continue;
+        }
+
+        if (r[0]) {
+          currentDay = r[0];
+        }
+        daysSet.add(currentDay);
+
+        scheduleData.push({
+          day: currentDay,
+          col1: r[1] || '',
+          col2: r[2] || '',
+          col3: r[3] || '',
+          room: r[4] || ''
+        });
       }
-      let html = '<table><thead><tr>';
-      rows[0].forEach(h => html += `<th>${escapeHtml(h)}</th>`);
-      html += '</tr></thead><tbody>';
-      for (let i = 1; i < rows.length; i++) {
-        if (rows[i].every(cell => !cell.trim())) continue;
-        html += '<tr>';
-        rows[i].forEach(cell => html += `<td>${escapeHtml(cell)}</td>`);
-        html += '</tr>';
-      }
-      html += '</tbody></table>';
-      container.innerHTML = html;
+
+      const daySelect = document.getElementById('filter-day');
+      const prevDay = daySelect.value;
+      daySelect.innerHTML = '<option value="">Все дни недели</option>';
+      daysSet.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = d;
+        daySelect.appendChild(opt);
+      });
+      if (daysSet.has(prevDay)) daySelect.value = prevDay;
+
+      renderSchedule();
     } catch (e) {
-      container.innerHTML = '<div class="empty">Ошибка загрузки Google Таблицы. Проверьте доступ «Все, у кого есть ссылка».</div>';
+      container.innerHTML = '<div class="empty">Не удалось загрузить таблицу. Убедитесь, что в Google Таблице включён доступ «Все, у кого есть ссылка».</div>';
     }
+  }
+
+  function renderSchedule() {
+    const container = document.getElementById('schedule-container');
+    const selectedDay = document.getElementById('filter-day').value;
+    const filtered = selectedDay ? scheduleData.filter(x => x.day === selectedDay) : scheduleData;
+
+    if (!filtered.length) {
+      container.innerHTML = '<div class="empty">Занятий не найдено</div>';
+      return;
+    }
+
+    const grouped = {};
+    filtered.forEach(item => {
+      if (!grouped[item.day]) grouped[item.day] = [];
+      grouped[item.day].push(item);
+    });
+
+    let html = '';
+    for (const [day, lessons] of Object.entries(grouped)) {
+      html += `<div class="day-block"><div class="day-title">📅 ${escapeHtml(day)}</div>`;
+      lessons.forEach(l => {
+        const mainText = [l.col2, l.col3].filter(Boolean).join(' — ');
+        html += `
+          <div class="lesson-card">
+            <div class="lesson-top">
+              <span>${l.col1 ? '⏰ ' + escapeHtml(l.col1) : 'Пара'}</span>
+              ${l.room ? `<span class="room-badge">Ауд. ${escapeHtml(l.room)}</span>` : ''}
+            </div>
+            <div class="lesson-subject">${escapeHtml(mainText || 'Нет данных')}</div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+    }
+    container.innerHTML = html;
   }
 
   function parseCSV(str) {
