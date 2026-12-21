@@ -11,79 +11,71 @@
 <style>
 :root{--bg:#F1F5F9;--card:#FFF;--navy:#0F172A;--blue:#1E3A8A;--red:#E11D48;--text:#0F172A;--sub:#475569;--muted:#94A3B8;--bdr:#E2E8F0;--em-bg:#ECFDF5;--em-tx:#065F46;--em-bd:#A7F3D0}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--text);padding-bottom:84px;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);padding-bottom:86px;overflow-x:hidden}
 header{background:var(--navy);color:#fff;padding:12px 16px;position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 12px rgba(15,23,42,.15)}
 .brand{display:flex;align-items:center;gap:10px}
 .mark{background:var(--red);font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:12px;padding:6px 9px;border-radius:8px;letter-spacing:.5px;color:#fff}
 .brand h1{font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700}
 .brand p{font-size:11px;color:var(--muted)}
-.chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff;transition:transform .2s}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff}
 .chip.staff{background:rgba(225,29,72,.28);border:1px solid rgba(225,29,72,.5);color:#FECDD3}
 .container{max-width:660px;margin:0 auto;padding:14px}
-.sec{display:none}
-.sec.active{display:block;animation:slideUp .28s cubic-bezier(.16,1,.3,1)}
-@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-@keyframes popIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
-.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;border:1px solid var(--bdr);box-shadow:0 1px 3px rgba(15,23,42,.04);animation:popIn .24s ease-out;transition:transform .15s,box-shadow .15s}
-.card:active{transform:scale(.995)}
+.sec{display:none}.sec.active{display:block;animation:slideUp .25s ease-out}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;border:1px solid var(--bdr);box-shadow:0 1px 3px rgba(15,23,42,.04)}
 .row{display:flex;gap:8px;margin-bottom:12px}
-select,input,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #CBD5E1;background:#fff;color:var(--text);font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s}
-select:focus,input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(30,58,138,.12)}
-textarea{min-height:76px;resize:vertical}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 14px;border-radius:10px;border:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:transform .12s,opacity .15s,background .15s}
-.btn:active{transform:scale(.96)}
+select,input,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #CBD5E1;background:#fff;color:var(--text);font-size:14px;outline:none}
+select:focus,input:focus,textarea:focus{border-color:var(--blue)}
+textarea{min-height:70px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border-radius:10px;border:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+.btn:active{transform:scale(.97)}
 .btn-red{width:100%;background:var(--red);color:#fff}
 .btn-navy{background:var(--navy);color:#fff}
 .btn-sq{width:42px;height:42px;padding:0;flex-shrink:0;background:#fff;border:1px solid #CBD5E1;color:var(--text)}
-.btn-ic{background:transparent;border:none;padding:5px;border-radius:7px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .15s}
-.btn-ic.edit{color:var(--blue)}.btn-ic.edit:hover{background:#EFF6FF}
-.btn-ic.del{color:var(--red)}.btn-ic.del:hover{background:#FFF1F2}
+.btn-ic{background:transparent;border:none;padding:5px;border-radius:7px;cursor:pointer;display:inline-flex}
+.btn-ic.edit{color:var(--blue)}.btn-ic.del{color:var(--red)}
 .btn-del{background:transparent;color:var(--red);padding:4px 8px;font-size:12px}
-.day-box{background:#fff;border-radius:14px;border:1px solid #CBD5E1;overflow:hidden;margin-bottom:14px;box-shadow:0 3px 10px rgba(15,23,42,.05);animation:popIn .25s ease-out}
-.day-hd{background:var(--em-bg);color:var(--em-tx);border-bottom:1px solid var(--em-bd);padding:9px 14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:800;text-transform:uppercase;display:flex;justify-content:space-between}
-.l-row{display:grid;grid-template-columns:74px 1fr 82px;border-bottom:1px solid var(--bdr)}
-.l-row:last-child{border-bottom:none}
+.day-box{background:#fff;border-radius:14px;border:1px solid #CBD5E1;overflow:hidden;margin-bottom:12px}
+.day-hd{background:var(--em-bg);color:var(--em-tx);border-bottom:1px solid var(--em-bd);padding:8px 14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:800;text-transform:uppercase;display:flex;justify-content:space-between}
+.l-row{display:grid;grid-template-columns:72px 1fr 80px;border-bottom:1px solid var(--bdr)}.l-row:last-child{border-bottom:none}
 .l-time{background:#F8FAFC;border-right:1px solid var(--bdr);padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .l-num{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:15px;color:var(--navy)}
 .l-hr{font-size:10px;font-weight:600;color:var(--sub);margin-top:2px}
-.l-info{padding:9px 11px;display:flex;flex-direction:column;justify-content:center;gap:3px}
-.l-subj{font-size:13px;font-weight:600;line-height:1.35}
-.l-teach{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:4px}
-.l-room{border-left:1px solid var(--bdr);padding:7px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
-.onl-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;background:var(--blue);color:#fff;text-decoration:none;font-size:11px;font-weight:700;padding:6px 8px;border-radius:8px;width:100%;animation:pulseBtn 2.5s infinite}
-@keyframes pulseBtn{0%,100%{box-shadow:0 0 0 0 rgba(30,58,138,.35)}50%{box-shadow:0 0 0 5px rgba(30,58,138,0)}}
+.l-info{padding:8px 10px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.l-subj{font-size:13px;font-weight:600;line-height:1.3}.l-teach{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:4px}
+.l-room{border-left:1px solid var(--bdr);padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
+.onl-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;background:var(--blue);color:#fff;text-decoration:none;font-size:11px;font-weight:700;padding:5px 7px;border-radius:7px;width:100%}
 .sc{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:13px;padding:4px 9px;border-radius:8px;white-space:nowrap}
 .sc-hi{background:var(--em-bg);color:var(--em-tx)}.sc-md{background:#FFFBEB;color:#92400E}.sc-lo{background:#FFF1F2;color:#9F1239}
 .role-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;background:#EFF6FF;color:var(--blue);border:1px solid #BFDBFE}
 .urg-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;background:#FFF1F2;color:var(--red)}
 .lock-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--em-tx);background:var(--em-bg);border:1px solid var(--em-bd);padding:4px 8px;border-radius:8px}
-.a-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#E2E8F0;padding:4px;border-radius:12px;margin-bottom:12px}
-.a-tab{border:none;background:transparent;padding:7px 2px;border-radius:8px;font-size:10px;font-weight:700;color:var(--sub);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:all .15s}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.stat-box{background:#fff;border:1px solid var(--bdr);border-radius:14px;padding:12px;text-align:center}
+.stat-val{font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:800;color:var(--navy)}
+.stat-lbl{font-size:11px;color:var(--sub);margin-top:2px;font-weight:600}
+.a-tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;background:#E2E8F0;padding:4px;border-radius:12px;margin-bottom:12px}
+.a-tab{border:none;background:transparent;padding:6px 1px;border-radius:8px;font-size:9px;font-weight:700;color:var(--sub);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 .a-tab.active{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.a-pan{display:none}.a-pan.active{display:block;animation:slideUp .2s ease-out}
-.r-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bdr);font-size:13px;gap:8px}
-.r-item:last-child{border-bottom:none}
-.r-acts{display:flex;align-items:center;gap:2px;flex-shrink:0}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--bdr);display:flex;padding:7px 2px 11px;z-index:30}
-nav button{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;cursor:pointer;flex:1;transition:color .15s,transform .15s}
-nav button.active{color:var(--red);transform:translateY(-2px)}
-.empty{background:#fff;border:1px dashed #CBD5E1;border-radius:14px;padding:28px 14px;text-align:center;color:var(--sub);font-size:13px}
-.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.82);backdrop-filter:blur(5px);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
-.modal-bg.open{display:flex;animation:fadeBg .2s ease}
-@keyframes fadeBg{from{opacity:0}to{opacity:1}}
-.modal-box{background:#fff;border-radius:18px;padding:20px;max-width:400px;width:100%;box-shadow:0 20px 35px rgba(0,0,0,.3);animation:popIn .25s cubic-bezier(.16,1,.3,1)}
+.a-pan{display:none}.a-pan.active{display:block}
+.r-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bdr);font-size:13px;gap:8px}.r-item:last-child{border-bottom:none}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--bdr);display:flex;align-items:flex-end;padding:6px 2px 10px;z-index:30}
+nav button{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;cursor:pointer;flex:1}
+nav button.active{color:var(--red)}
+nav button.mid-btn{position:relative;top:-8px}
+nav button.mid-btn .mid-ico{width:42px;height:42px;border-radius:14px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(15,23,42,.25);transition:background .15s}
+nav button.mid-btn.active .mid-ico{background:var(--red)}
+.empty{background:#fff;border:1px dashed #CBD5E1;border-radius:14px;padding:24px 14px;text-align:center;color:var(--sub);font-size:13px}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.82);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}.modal-bg.open{display:flex}
+.modal-box{background:#fff;border-radius:18px;padding:20px;max-width:400px;width:100%}
 </style>
 </head>
 <body>
 
-<!-- ЭКРАН БЛОКИРОВКИ ВХОДА ВНЕ TELEGRAM (С РАЗБЛОКИРОВКОЙ ДЛЯ ВАЙТЛИСТ-НОУТБУКА) -->
 <div id="tg-block-modal" class="modal-bg">
   <div class="modal-box" style="text-align:center;">
-    <div style="width:48px;height:48px;border-radius:14px;background:#FFF1F2;color:var(--red);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
-      <i data-lucide="shield-alert" style="width:26px;height:26px;"></i>
-    </div>
     <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:17px;margin-bottom:8px;">Доступ ограничен</h2>
-    <p style="font-size:13px;color:var(--sub);line-height:1.45;margin-bottom:14px;">Вход возможен только внутри официального Telegram-бота или с авторизованного устройства администратора.</p>
+    <p style="font-size:13px;color:var(--sub);margin-bottom:14px;">Вход возможен только через Telegram-бота или с авторизованного ноутбука.</p>
     <div style="display:flex;gap:6px;">
       <input type="password" id="laptop-pin-input" placeholder="PIN-код ноутбука" style="text-align:center;">
       <button class="btn btn-navy" onclick="unlockLaptopDevice()">Войти</button>
@@ -91,56 +83,30 @@ nav button.active{color:var(--red);transform:translateY(-2px)}
   </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО ПРИВЯЗКИ АККАУНТА ТГ -->
 <div id="reg-modal" class="modal-bg">
   <div class="modal-box">
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-      <div class="mark">НГОК</div>
-      <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:17px;">Привязка аккаунта</h2>
-    </div>
-    <p style="font-size:13px;color:var(--sub);margin-bottom:14px;">Выберите своё ФИО из свободных в списке группы ПД-925/4. Привязка закрепляется за вашим постоянным Telegram ID.</p>
-    <div style="margin-bottom:14px;">
-      <select id="reg-student-select"></select>
-    </div>
-    <button class="btn btn-red" id="btn-reg-submit" onclick="registerUser()">
-      <i data-lucide="link" style="width:16px;height:16px;"></i>
-      <span>Подтвердить и войти</span>
-    </button>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;"><div class="mark">НГОК</div><h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:17px;">Привязка аккаунта</h2></div>
+    <p style="font-size:13px;color:var(--sub);margin-bottom:14px;">Выберите своё ФИО из списка группы ПД-925/4.</p>
+    <div style="margin-bottom:14px;"><select id="reg-student-select"></select></div>
+    <button class="btn btn-red" id="btn-reg-submit" onclick="registerUser()">Подтвердить и войти</button>
   </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ ФИО -->
 <div id="edit-stud-modal" class="modal-bg">
   <div class="modal-box">
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-      <div class="mark">НГОК</div>
-      <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;">Изменить ФИО студента</h2>
-    </div>
-    <p style="font-size:12px;color:var(--sub);margin-bottom:12px;">Обновится в списке группы, журнале оценок и привязанном аккаунте Telegram.</p>
-    <input type="hidden" id="edit-stud-id">
-    <input type="hidden" id="edit-stud-old">
-    <div style="margin-bottom:12px;">
-      <input id="edit-stud-new" placeholder="Фамилия Имя Отчество">
-    </div>
+    <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;margin-bottom:10px;">Изменить ФИО студента</h2>
+    <input type="hidden" id="edit-stud-id"><input type="hidden" id="edit-stud-old">
+    <div style="margin-bottom:12px;"><input id="edit-stud-new" placeholder="Фамилия Имя Отчество"></div>
     <div style="display:flex;gap:8px;">
-      <button class="btn" style="flex:1;background:#E2E8F0;color:var(--text);" onclick="closeEditStudent()">Отмена</button>
+      <button class="btn" style="flex:1;background:#E2E8F0;" onclick="closeEditStudent()">Отмена</button>
       <button class="btn btn-red" style="flex:1;" onclick="saveEditedStudent()">Сохранить</button>
     </div>
   </div>
 </div>
 
 <header>
-  <div class="brand">
-    <div class="mark">НГОК</div>
-    <div>
-      <h1 id="hd-title">Расписание</h1>
-      <p id="hd-sub">Группа ПД-925/4</p>
-    </div>
-  </div>
-  <div class="chip" id="role-chip">
-    <i data-lucide="user" style="width:12px;height:12px;"></i>
-    <span id="role-lbl">Проверка...</span>
-  </div>
+  <div class="brand"><div class="mark">НГОК</div><div><h1 id="hd-title">Расписание</h1><p>Группа ПД-925/4</p></div></div>
+  <div class="chip" id="role-chip"><i data-lucide="user" style="width:12px;height:12px;"></i><span id="role-lbl">Проверка...</span></div>
 </header>
 
 <div class="container">
@@ -153,16 +119,80 @@ nav button.active{color:var(--red);transform:translateY(-2px)}
     <div id="sch-box"><div class="empty">Загрузка расписания...</div></div>
   </div>
 
-  <!-- 2. ОЦЕНКИ -->
+  <!-- 2. ОЦЕНКИ + СР. АРИФМЕТИЧЕСКОЕ -->
   <div id="sec-grades" class="sec">
     <div class="row">
       <select id="f-g-stud" onchange="onStudentFilterChange()"><option value="">Все студенты</option></select>
       <select id="f-g-subj" onchange="renderGrades()"><option value="">Все предметы</option></select>
     </div>
+    <div id="grade-avg-banner" class="card" style="display:none;background:#EFF6FF;border-color:#BFDBFE;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;">Среднее арифметическое</div>
+          <div style="font-size:12px;color:var(--sub);" id="grade-avg-sub">По числовым оценкам (1–10)</div>
+        </div>
+        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:800;color:var(--blue);" id="grade-avg-val">0.00</div>
+      </div>
+    </div>
     <div id="g-list"></div>
   </div>
 
-  <!-- 3. ЗАДАНИЯ И ДЕДЛАЙНЫ -->
+  <!-- 3. ПРОФИЛЬ (ПО СЕРЕДИНЕ) -->
+  <div id="sec-profile" class="sec">
+    <div class="card" style="background:var(--navy);color:#fff;border:none;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <div>
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;">Карточка студента</div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:800;margin-top:3px;" id="prof-name">—</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;" id="prof-meta">Telegram ID: —</div>
+        </div>
+        <span class="role-tag" id="prof-role-tag">Студент</span>
+      </div>
+      <div id="prof-stud-picker-wrap" style="display:none;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:5px;">Просмотр статистики студента:</div>
+        <select id="prof-stud-select" onchange="renderProfile()" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2);"></select>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="stat-val" style="color:var(--blue);" id="st-avg">—</div>
+        <div class="stat-lbl">Средний балл (1–10)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" style="color:var(--em-tx);" id="st-att-pct">—</div>
+        <div class="stat-lbl">Посещаемость (%)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" style="color:#059669;" id="st-att-ok">0</div>
+        <div class="stat-lbl">Присутствовал</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" style="color:#D97706;" id="st-att-exc">0</div>
+        <div class="stat-lbl">Уважительная</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" style="color:var(--red);" id="st-att-unexc">0</div>
+        <div class="stat-lbl">Неуважительная</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="st-grades-cnt">0</div>
+        <div class="stat-lbl">Всего оценок</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:14px;margin-bottom:8px;">Средний балл по предметам</h3>
+      <div id="prof-subj-avgs"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:14px;margin-bottom:8px;">История посещаемости</h3>
+      <div id="prof-att-history"></div>
+    </div>
+  </div>
+
+  <!-- 4. ЗАДАНИЯ И ОБЪЯВЛЕНИЯ -->
   <div id="sec-tasks" class="sec">
     <div class="row">
       <select id="f-t-mode" onchange="renderTasks()">
@@ -171,22 +201,21 @@ nav button.active{color:var(--red);transform:translateY(-2px)}
       </select>
     </div>
     <div id="t-list"></div>
+    <h3 style="font-size:14px;margin:14px 0 8px;">Объявления группы</h3>
+    <div id="n-list"></div>
   </div>
 
-  <!-- 4. ОБЪЯВЛЕНИЯ -->
-  <div id="sec-news" class="sec"><div id="n-list"></div></div>
-
-  <!-- 5. ПАНЕЛЬ УПРАВЛЕНИЯ (СТАРОСТА / ЗАМ / АДМИН) -->
+  <!-- 5. ПАНЕЛЬ УПРАВЛЕНИЯ -->
   <div id="sec-admin" class="sec">
     <div class="a-tabs">
-      <button class="a-tab active" onclick="swAdmin('grade',this)"><i data-lucide="award" style="width:15px;height:15px;"></i><span>Оценка</span></button>
-      <button class="a-tab" onclick="swAdmin('task',this)"><i data-lucide="book-plus" style="width:15px;height:15px;"></i><span>ДЗ</span></button>
-      <button class="a-tab" onclick="swAdmin('news',this)"><i data-lucide="megaphone" style="width:15px;height:15px;"></i><span>Пост</span></button>
-      <button class="a-tab" onclick="swAdmin('roster',this)"><i data-lucide="users" style="width:15px;height:15px;"></i><span>Группа</span></button>
-      <button class="a-tab" onclick="swAdmin('roles',this)"><i data-lucide="shield" style="width:15px;height:15px;"></i><span>Роли</span></button>
+      <button class="a-tab active" onclick="swAdmin('grade',this)"><i data-lucide="award" style="width:14px;height:14px;"></i><span>Оценка</span></button>
+      <button class="a-tab" onclick="swAdmin('att',this)"><i data-lucide="user-check" style="width:14px;height:14px;"></i><span>Явка</span></button>
+      <button class="a-tab" onclick="swAdmin('task',this)"><i data-lucide="book-plus" style="width:14px;height:14px;"></i><span>ДЗ</span></button>
+      <button class="a-tab" onclick="swAdmin('news',this)"><i data-lucide="megaphone" style="width:14px;height:14px;"></i><span>Пост</span></button>
+      <button class="a-tab" onclick="swAdmin('roster',this)"><i data-lucide="users" style="width:14px;height:14px;"></i><span>Группа</span></button>
+      <button class="a-tab" onclick="swAdmin('roles',this)"><i data-lucide="shield" style="width:14px;height:14px;"></i><span>Роли</span></button>
     </div>
 
-    <!-- Оценка -->
     <div id="ap-grade" class="a-pan active">
       <div class="card">
         <h3 style="font-size:14px;margin-bottom:10px;">Выставить оценку (1–10)</h3>
@@ -200,79 +229,87 @@ nav button.active{color:var(--red);transform:translateY(-2px)}
             <option value="1">1 балл</option><option value="Зачёт">Зачёт</option><option value="Незачёт">Незачёт</option><option value="Н">Н</option>
           </select>
         </div>
-        <div style="margin-bottom:10px;"><input id="g-comm" placeholder="Комментарий (тема, дата)"></div>
-        <button class="btn btn-red" onclick="addGrade()"><i data-lucide="check" style="width:16px;height:16px;"></i><span>Сохранить оценку</span></button>
+        <div style="margin-bottom:10px;"><input id="g-comm" placeholder="Комментарий"></div>
+        <button class="btn btn-red" onclick="addGrade()">Сохранить оценку</button>
       </div>
     </div>
 
-    <!-- ДЗ -->
+    <!-- ОТМЕТКА ПОСЕЩАЕМОСТИ -->
+    <div id="ap-att" class="a-pan">
+      <div class="card">
+        <h3 style="font-size:14px;margin-bottom:10px;">Отметить посещаемость / пропуск</h3>
+        <div style="margin-bottom:9px;"><select id="att-stud"></select></div>
+        <div style="margin-bottom:9px;"><select id="att-subj"></select></div>
+        <div style="margin-bottom:9px;"><input type="date" id="att-date"></div>
+        <div style="margin-bottom:10px;">
+          <select id="att-status">
+            <option value="Присутствовал">Присутствовал (Был)</option>
+            <option value="Уважительная">Уважительная причина (Н/у)</option>
+            <option value="Неуважительная">Неуважительная причина (Н)</option>
+          </select>
+        </div>
+        <button class="btn btn-red" onclick="addAttendance()">Сохранить отметку</button>
+      </div>
+    </div>
+
     <div id="ap-task" class="a-pan">
       <div class="card">
         <h3 style="font-size:14px;margin-bottom:10px;">Новое задание / дедлайн</h3>
         <div style="margin-bottom:9px;"><select id="t-subj"></select></div>
-        <div style="margin-bottom:9px;"><textarea id="t-desc" placeholder="Текст домашнего задания..."></textarea></div>
+        <div style="margin-bottom:9px;"><textarea id="t-desc" placeholder="Текст задания..."></textarea></div>
         <div style="margin-bottom:9px;"><input type="date" id="t-date"></div>
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px;"><input type="checkbox" id="t-urg" style="width:16px;height:16px;">Срочный дедлайн</label>
-        <button class="btn btn-red" onclick="addTask()"><i data-lucide="plus" style="width:16px;height:16px;"></i><span>Добавить ДЗ</span></button>
+        <button class="btn btn-red" onclick="addTask()">Добавить ДЗ</button>
       </div>
     </div>
 
-    <!-- Пост + рассылка -->
     <div id="ap-news" class="a-pan">
       <div class="card">
-        <h3 style="font-size:14px;margin-bottom:4px;">Уведомление группе + рассылка в ЛС</h3>
-        <p style="font-size:11px;color:var(--sub);margin-bottom:10px;">Публикуется от имени вашей должности и дублируется ботом всем зарегистрированным.</p>
-        <div style="margin-bottom:9px;"><input id="n-title" placeholder="Заголовок объявления"></div>
+        <h3 style="font-size:14px;margin-bottom:8px;">Объявление + рассылка в ЛС</h3>
+        <div style="margin-bottom:9px;"><input id="n-title" placeholder="Заголовок"></div>
         <div style="margin-bottom:10px;"><textarea id="n-body" placeholder="Текст сообщения..."></textarea></div>
-        <button class="btn btn-red" id="btn-send-news" onclick="addNews()"><i data-lucide="send" style="width:16px;height:16px;"></i><span>Опубликовать и разослать</span></button>
+        <button class="btn btn-red" id="btn-send-news" onclick="addNews()">Опубликовать и разослать</button>
       </div>
     </div>
 
-    <!-- Онлайн-редактор списка группы -->
     <div id="ap-roster" class="a-pan">
       <div class="card">
-        <h3 style="font-size:14px;margin-bottom:8px;">Добавить студента в список</h3>
         <div class="row" style="margin-bottom:0;">
-          <input id="new-stud-name" placeholder="Фамилия Имя Отчество">
+          <input id="new-stud-name" placeholder="Добавить ФИО">
           <button class="btn btn-navy" onclick="addStudentToRoster()"><i data-lucide="user-plus" style="width:16px;height:16px;"></i></button>
         </div>
       </div>
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <h3 style="font-size:14px;">Состав группы (<span id="roster-count">0</span>)</h3>
-          <button class="btn btn-del" onclick="copyRoster()"><i data-lucide="copy" style="width:13px;height:13px;"></i> Копировать</button>
+          <h3 style="font-size:14px;">Состав (<span id="roster-count">0</span>)</h3>
+          <button class="btn btn-del" onclick="copyRoster()">Копировать</button>
         </div>
         <div id="roster-editor-list"></div>
       </div>
     </div>
 
-    <!-- Управление ролями, отвязка аккаунтов и вайтлист браузера -->
     <div id="ap-roles" class="a-pan">
       <div class="card" style="background:#F8FAFC;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <div>
             <div style="font-size:13px;font-weight:700;">Вайтлист этого браузера</div>
-            <div style="font-size:11px;color:var(--sub);" id="wl-status-text">Проверка статуса устройства...</div>
+            <div style="font-size:11px;color:var(--sub);" id="wl-status-text">Проверка...</div>
           </div>
           <button class="btn btn-navy" id="wl-toggle-btn" style="padding:7px 10px;font-size:11px;" onclick="toggleWhitelistDevice()">Добавить</button>
         </div>
       </div>
-
-      <div class="card">
-        <h3 style="font-size:14px;margin-bottom:4px;">Защищённые аккаунты и роли</h3>
-        <p style="font-size:11px;color:var(--sub);margin-bottom:10px;">Главный администратор защищён от изменения роли и отвязки. Занятые ФИО заблокированы для повторной регистрации.</p>
-        <div id="users-roles-list"></div>
-      </div>
+      <div class="card"><div id="users-roles-list"></div></div>
     </div>
   </div>
 </div>
 
+<!-- НИЖНЯЯ НАВИГАЦИЯ: ПРОФИЛЬ ПО СЕРЕДИНЕ -->
 <nav id="b-nav">
-  <button class="active" onclick="swTab('schedule','Расписание',this)"><i data-lucide="calendar-days" style="width:19px;height:19px;"></i><span>Расписание</span></button>
-  <button onclick="swTab('grades','Оценки',this)"><i data-lucide="graduation-cap" style="width:19px;height:19px;"></i><span>Оценки</span></button>
-  <button onclick="swTab('tasks','Задания',this)"><i data-lucide="clipboard-list" style="width:19px;height:19px;"></i><span>Задания</span></button>
-  <button onclick="swTab('news','Объявления',this)"><i data-lucide="bell" style="width:19px;height:19px;"></i><span>Группа</span></button>
-  <button id="nav-adm" style="display:none;" onclick="swTab('admin','Управление',this)"><i data-lucide="shield-check" style="width:19px;height:19px;"></i><span>Панель</span></button>
+  <button class="active" onclick="swTab('schedule','Расписание',this)"><i data-lucide="calendar-days" style="width:18px;height:18px;"></i><span>Пары</span></button>
+  <button onclick="swTab('grades','Оценки',this)"><i data-lucide="graduation-cap" style="width:18px;height:18px;"></i><span>Оценки</span></button>
+  <button class="mid-btn" onclick="swTab('profile','Профиль',this)"><div class="mid-ico"><i data-lucide="user-circle" style="width:22px;height:22px;"></i></div><span>Профиль</span></button>
+  <button onclick="swTab('tasks','Задания и чат',this)"><i data-lucide="clipboard-list" style="width:18px;height:18px;"></i><span>Задания</span></button>
+  <button id="nav-adm" style="display:none;" onclick="swTab('admin','Управление',this)"><i data-lucide="shield-check" style="width:18px;height:18px;"></i><span>Панель</span></button>
 </nav>
 
 <script>
@@ -320,412 +357,193 @@ const tg = window.Telegram?.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
 const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
 
-let currentUser = null;
-let rosterRows = [];
-let rosterList = [];
-let allUsers = [];
-let scheduleData = [];
-let allGrades = [];
-let allTasks = [];
-let allNews = [];
+let currentUser = null, rosterList = [], allUsers = [], scheduleData = [], allGrades = [], allAttendance = [], allTasks = [], allNews = [];
 
-function isProtectedAdmin(tgId) {
-  return CONFIG.PROTECTED_ADMIN_IDS.includes(String(tgId));
-}
-
-function isLaptopWhitelisted() {
-  return localStorage.getItem('ngok_laptop_wl') === CONFIG.WHITELIST_TOKEN;
-}
+function isProtectedAdmin(id) { return CONFIG.PROTECTED_ADMIN_IDS.includes(String(id)); }
+function isLaptopWhitelisted() { return localStorage.getItem('ngok_laptop_wl') === CONFIG.WHITELIST_TOKEN; }
+function canManage() { return currentUser && ['starosta','deputy','admin'].includes(currentUser.role); }
 
 function unlockLaptopDevice() {
-  const pin = document.getElementById('laptop-pin-input').value.trim();
-  if (pin !== CONFIG.LAPTOP_WHITELIST_PIN) {
-    alert('Неверный PIN-код устройства');
-    return;
-  }
+  if (document.getElementById('laptop-pin-input').value.trim() !== CONFIG.LAPTOP_WHITELIST_PIN) return alert('Неверный PIN');
   localStorage.setItem('ngok_laptop_wl', CONFIG.WHITELIST_TOKEN);
   document.getElementById('tg-block-modal').classList.remove('open');
   initApp();
 }
 
 function toggleWhitelistDevice() {
-  if (isLaptopWhitelisted()) {
-    localStorage.removeItem('ngok_laptop_wl');
-  } else {
-    localStorage.setItem('ngok_laptop_wl', CONFIG.WHITELIST_TOKEN);
-  }
+  isLaptopWhitelisted() ? localStorage.removeItem('ngok_laptop_wl') : localStorage.setItem('ngok_laptop_wl', CONFIG.WHITELIST_TOKEN);
   updateWhitelistUI();
 }
 
 function updateWhitelistUI() {
-  const txt = document.getElementById('wl-status-text');
-  const btn = document.getElementById('wl-toggle-btn');
-  if (!txt || !btn) return;
-  if (isLaptopWhitelisted()) {
-    txt.textContent = 'Устройство в вайтлисте (вход с браузера разрешён)';
-    txt.style.color = '#065F46';
-    btn.textContent = 'Удалить';
-  } else {
-    txt.textContent = 'Устройство не в вайтлисте';
-    txt.style.color = '#475569';
-    btn.textContent = 'Добавить';
-  }
-}
-
-function canManage() {
-  return currentUser && ['starosta','deputy','admin'].includes(currentUser.role);
+  const txt = document.getElementById('wl-status-text'), btn = document.getElementById('wl-toggle-btn');
+  if (!txt) return;
+  txt.textContent = isLaptopWhitelisted() ? 'Устройство в вайтлисте' : 'Не в вайтлисте';
+  btn.textContent = isLaptopWhitelisted() ? 'Удалить' : 'Добавить';
 }
 
 async function initApp() {
   lucide.createIcons();
-
-  // Поддержка быстрого добавления ноутбука в вайтлист через параметр ?wl=6245
   const urlParams = new URLSearchParams(window.location.search);
   if (urlParams.get('wl') === CONFIG.LAPTOP_WHITELIST_PIN) {
     localStorage.setItem('ngok_laptop_wl', CONFIG.WHITELIST_TOKEN);
     window.history.replaceState({}, document.title, window.location.pathname);
   }
-
   let tgUser = tg?.initDataUnsafe?.user;
-  const hasValidTgSession = Boolean(tg && tg.initData && tgUser && tgUser.id);
-
-  // Если вход из обычного браузера — пускаем ТОЛЬКО если ноутбук в вайтлисте
-  if (!hasValidTgSession) {
-    if (isLaptopWhitelisted()) {
-      tgUser = { id: Number(CONFIG.PROTECTED_ADMIN_IDS[0]), username: 'laptop_admin', first_name: 'Ноутбук Админа' };
-    } else {
-      document.getElementById('tg-block-modal').classList.add('open');
-      lucide.createIcons();
-      return;
-    }
+  if (!tg || !tg.initData || !tgUser?.id) {
+    if (isLaptopWhitelisted()) tgUser = { id: Number(CONFIG.PROTECTED_ADMIN_IDS[0]), username: 'laptop_admin' };
+    else { document.getElementById('tg-block-modal').classList.add('open'); return; }
   }
 
-  fillSelect('g-subj', SUBJECTS);
-  fillSelect('f-g-subj', SUBJECTS, true);
-  fillSelect('t-subj', SUBJECTS);
+  document.getElementById('att-date').valueAsDate = new Date();
+  fillSelect('g-subj', SUBJECTS); fillSelect('f-g-subj', SUBJECTS, true);
+  fillSelect('t-subj', SUBJECTS); fillSelect('att-subj', SUBJECTS);
 
   await loadRoster();
   await initAuth(tgUser);
 
   loadSchedule(false);
-  loadGrades();
-  loadTasks();
-  loadNews();
+  await Promise.all([loadGrades(), loadAttendance(), loadTasks(), loadNews()]);
+  renderProfile();
 }
 
 async function initAuth(tgUser) {
-  const tgId = Number(tgUser.id);
-  const username = tgUser.username || '';
-
+  const tgId = Number(tgUser.id), username = tgUser.username || '';
   const { data: users } = await sb.from('group_users').select('*');
   allUsers = users || [];
-
   let found = allUsers.find(u => Number(u.tg_id) === tgId);
 
   if (isProtectedAdmin(tgId)) {
     if (!found) {
-      const { data: created } = await sb.from('group_users').upsert([{
-        tg_id: tgId, student_name: 'Администратор', username, role: 'admin'
-      }]).select().single();
-      found = created || { tg_id: tgId, student_name: 'Администратор', role: 'admin' };
+      const { data } = await sb.from('group_users').upsert([{ tg_id: tgId, student_name: 'Администратор', username, role: 'admin' }]).select().single();
+      found = data || { tg_id: tgId, student_name: 'Администратор', role: 'admin' };
     } else if (found.role !== 'admin') {
       await sb.from('group_users').update({ role: 'admin' }).eq('tg_id', tgId);
       found.role = 'admin';
     }
   }
 
-  if (found) {
-    if (username && username !== 'laptop_admin' && found.username !== username) {
-      await sb.from('group_users').update({ username }).eq('tg_id', tgId);
-    }
-    applyUserSession(found);
-  } else {
+  if (found) applyUserSession(found);
+  else {
     const taken = new Set(allUsers.map(u => u.student_name));
-    const freeStudents = rosterList.filter(s => !taken.has(s));
-    if (!freeStudents.length) {
-      alert('Все ФИО в списке группы уже привязаны. Обратитесь к старосте или администратору.');
-      return;
-    }
-    fillSelect('reg-student-select', freeStudents);
+    const free = rosterList.filter(s => !taken.has(s));
+    fillSelect('reg-student-select', free.length ? free : rosterList);
     document.getElementById('reg-modal').classList.add('open');
-    lucide.createIcons();
   }
 }
 
 async function registerUser() {
   const tgUser = tg?.initDataUnsafe?.user;
-  if (!tgUser || !tg.initData) return;
+  if (!tgUser) return;
   const student_name = document.getElementById('reg-student-select').value;
-  if (!student_name) return;
-
-  const btn = document.getElementById('btn-reg-submit');
-  btn.disabled = true;
-
-  const { data: existing } = await sb.from('group_users').select('tg_id').eq('student_name', student_name).maybeSingle();
-  if (existing) {
-    btn.disabled = false;
-    alert('Это ФИО только что было привязано другим аккаунтом. Обновите список.');
-    return;
-  }
-
-  const role = isProtectedAdmin(tgUser.id) ? 'admin' : 'student';
-  const { data, error } = await sb.from('group_users').insert([{
-    tg_id: Number(tgUser.id),
-    student_name,
-    username: tgUser.username || '',
-    role
-  }]).select().single();
-
-  btn.disabled = false;
-  if (error) return alert('Это ФИО уже занято или произошла ошибка: ' + error.message);
-
+  const { data, error } = await sb.from('group_users').insert([{ tg_id: Number(tgUser.id), student_name, username: tgUser.username || '', role: 'student' }]).select().single();
+  if (error) return alert('Ошибка: ' + error.message);
   document.getElementById('reg-modal').classList.remove('open');
   localStorage.setItem('ngok_selected_student', student_name);
   applyUserSession(data);
-  loadUsersList();
 }
 
 function applyUserSession(user) {
   currentUser = user;
-  const chip = document.getElementById('role-chip');
   document.getElementById('role-lbl').textContent = ROLE_NAMES[user.role] || 'Студент';
   if (canManage()) {
-    chip.classList.add('staff');
+    document.getElementById('role-chip').classList.add('staff');
     document.getElementById('nav-adm').style.display = 'flex';
+    document.getElementById('prof-stud-picker-wrap').style.display = 'block';
     updateWhitelistUI();
     loadUsersList();
   }
-  const savedFilter = localStorage.getItem('ngok_selected_student');
-  const targetStudent = savedFilter !== null ? savedFilter : (user.role === 'student' ? user.student_name : '');
-  const sel = document.getElementById('f-g-stud');
-  if ([...sel.options].some(o => o.value === targetStudent)) {
-    sel.value = targetStudent;
+  const saved = localStorage.getItem('ngok_selected_student');
+  const target = saved !== null ? saved : (user.role === 'student' ? user.student_name : '');
+  if ([...document.getElementById('f-g-stud').options].some(o => o.value === target)) {
+    document.getElementById('f-g-stud').value = target;
   }
-  renderGrades();
-  renderTasks();
-  renderNews();
+  if (target && [...document.getElementById('prof-stud-select').options].some(o => o.value === target)) {
+    document.getElementById('prof-stud-select').value = target;
+  }
+  renderGrades(); renderProfile();
 }
 
 function onStudentFilterChange() {
   const val = document.getElementById('f-g-stud').value;
   localStorage.setItem('ngok_selected_student', val);
-  renderGrades();
+  if (val && canManage()) document.getElementById('prof-stud-select').value = val;
+  renderGrades(); renderProfile();
 }
 
 // ==========================================
-// ОНЛАЙН-РЕДАКТОР СПИСКА ГРУППЫ
+// ПРОФИЛЬ: СР. АРИФМЕТИЧЕСКОЕ И ПОСЕЩАЕМОСТЬ
 // ==========================================
-async function loadRoster() {
-  const { data } = await sb.from('group_roster').select('*').order('full_name', { ascending: true });
-  if (data && data.length > 0) {
-    rosterRows = data;
-    rosterList = data.map(r => r.full_name);
-    renderRosterEditor(data);
-  } else {
-    const rows = DEFAULT_STUDENTS.map(full_name => ({ full_name }));
-    const { data: inserted } = await sb.from('group_roster').insert(rows).select();
-    rosterRows = inserted || rows;
-    rosterList = DEFAULT_STUDENTS;
-    renderRosterEditor(rosterRows);
-  }
-  syncRosterSelects();
+function calcNumericAvg(gradesArr) {
+  const nums = gradesArr.map(g => parseFloat(g.grade)).filter(n => !isNaN(n));
+  if (!nums.length) return null;
+  const sum = nums.reduce((a, b) => a + b, 0);
+  return (sum / nums.length).toFixed(2);
 }
 
-function syncRosterSelects() {
-  const prevFilter = localStorage.getItem('ngok_selected_student') || document.getElementById('f-g-stud').value;
-  fillSelect('g-stud', rosterList);
-  fillSelect('f-g-stud', rosterList, true);
-  if ([...document.getElementById('f-g-stud').options].some(o => o.value === prevFilter)) {
-    document.getElementById('f-g-stud').value = prevFilter;
-  }
-}
+function renderProfile() {
+  if (!currentUser) return;
+  const targetName = canManage()
+    ? (document.getElementById('prof-stud-select').value || rosterList[0] || currentUser.student_name)
+    : currentUser.student_name;
 
-function renderRosterEditor(rows) {
-  document.getElementById('roster-count').textContent = rows.length;
-  const box = document.getElementById('roster-editor-list');
-  box.innerHTML = rows.map((r, i) => `
-    <div class="r-item">
-      <span><b style="color:var(--muted);margin-right:5px;">${i+1}.</b>${esc(r.full_name)}</span>
-      ${r.id ? `
-        <div class="r-acts">
-          <button class="btn-ic edit" title="Изменить ФИО" onclick="openEditStudent(${r.id}, '${escAttr(r.full_name)}')">
-            <i data-lucide="pencil" style="width:14px;height:14px;"></i>
-          </button>
-          <button class="btn-ic del" title="Удалить из списка" onclick="removeStudentFromRoster(${r.id})">
-            <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
-          </button>
-        </div>` : ''}
-    </div>
-  `).join('');
-  lucide.createIcons();
-}
+  document.getElementById('prof-name').textContent = targetName;
+  document.getElementById('prof-meta').textContent = `ID: ${currentUser.tg_id} • Группа ПД-925/4`;
+  document.getElementById('prof-role-tag').textContent = ROLE_NAMES[currentUser.role] || 'Студент';
 
-function openEditStudent(id, oldName) {
-  if (!canManage()) return;
-  document.getElementById('edit-stud-id').value = id;
-  document.getElementById('edit-stud-old').value = oldName;
-  document.getElementById('edit-stud-new').value = oldName;
-  document.getElementById('edit-stud-modal').classList.add('open');
-}
+  // Оценки и среднее арифметическое
+  const stGrades = allGrades.filter(g => g.student_name === targetName);
+  const avg = calcNumericAvg(stGrades);
+  document.getElementById('st-avg').textContent = avg !== null ? avg : '—';
+  document.getElementById('st-grades-cnt').textContent = stGrades.length;
 
-function closeEditStudent() {
-  document.getElementById('edit-stud-modal').classList.remove('open');
-}
+  // Средний балл по каждому предмету
+  const bySubj = {};
+  stGrades.forEach(g => {
+    const n = parseFloat(g.grade);
+    if (!isNaN(n)) (bySubj[g.subject] = bySubj[g.subject] || []).push(n);
+  });
+  const subjBox = document.getElementById('prof-subj-avgs');
+  const entries = Object.entries(bySubj);
+  subjBox.innerHTML = entries.length ? entries.map(([subj, arr]) => {
+    const sAvg = (arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(2);
+    const cls = sAvg >= 8 ? 'sc-hi' : sAvg >= 5 ? 'sc-md' : 'sc-lo';
+    return `<div class="r-item"><span style="font-size:12px;">${esc(subj)} <small style="color:var(--muted);">(${arr.length})</small></span><span class="sc ${cls}">${sAvg}</span></div>`;
+  }).join('') : '<div style="font-size:12px;color:var(--sub);">Числовых оценок пока нет</div>';
 
-async function saveEditedStudent() {
-  if (!canManage()) return;
-  const id = Number(document.getElementById('edit-stud-id').value);
-  const oldName = document.getElementById('edit-stud-old').value;
-  const newName = document.getElementById('edit-stud-new').value.trim();
-  if (!newName || newName === oldName) return closeEditStudent();
+  // Посещаемость
+  const stAtt = allAttendance.filter(a => a.student_name === targetName);
+  const ok = stAtt.filter(a => a.status === 'Присутствовал').length;
+  const exc = stAtt.filter(a => a.status === 'Уважительная').length;
+  const unexc = stAtt.filter(a => a.status === 'Неуважительная').length;
+  const total = stAtt.length;
+  const pct = total ? Math.round((ok / total) * 100) + '%' : '100%';
 
-  const { error } = await sb.from('group_roster').update({ full_name: newName }).eq('id', id);
-  if (error) return alert('Ошибка сохранения: ' + error.message);
+  document.getElementById('st-att-pct').textContent = pct;
+  document.getElementById('st-att-ok').textContent = ok;
+  document.getElementById('st-att-exc').textContent = exc;
+  document.getElementById('st-att-unexc').textContent = unexc;
 
-  await sb.from('grades').update({ student_name: newName }).eq('student_name', oldName);
-  await sb.from('group_users').update({ student_name: newName }).eq('student_name', oldName);
-
-  if (localStorage.getItem('ngok_selected_student') === oldName) {
-    localStorage.setItem('ngok_selected_student', newName);
-  }
-
-  closeEditStudent();
-  tg?.HapticFeedback?.notificationOccurred('success');
-  await loadRoster();
-  await loadGrades();
-  await loadUsersList();
-}
-
-async function addStudentToRoster() {
-  if (!canManage()) return;
-  const inp = document.getElementById('new-stud-name');
-  const name = inp.value.trim();
-  if (!name) return;
-  const { error } = await sb.from('group_roster').insert([{ full_name: name }]);
-  if (error) return alert('Ошибка: ' + error.message);
-  inp.value = '';
-  tg?.HapticFeedback?.notificationOccurred('success');
-  await loadRoster();
-}
-
-async function removeStudentFromRoster(id) {
-  if (!canManage()) return;
-  if (!confirm('Удалить студента из списка группы?')) return;
-  await sb.from('group_roster').delete().eq('id', id);
-  await loadRoster();
-}
-
-function copyRoster() {
-  navigator.clipboard.writeText(rosterList.map((s,i)=>`${i+1}. ${s}`).join('\n'));
-  alert('Список группы скопирован');
-}
-
-// ==========================================
-// УПРАВЛЕНИЕ РОЛЯМИ И ОТВЯЗКА АККАУНТА
-// ==========================================
-async function loadUsersList() {
-  const { data } = await sb.from('group_users').select('*').order('student_name', { ascending: true });
-  allUsers = data || [];
-  const box = document.getElementById('users-roles-list');
-  if (!allUsers.length) { box.innerHTML = '<div class="empty">Пока нет привязанных аккаунтов</div>'; return; }
-  box.innerHTML = allUsers.map(u => {
-    const protectedAcc = isProtectedAdmin(u.tg_id);
+  const attBox = document.getElementById('prof-att-history');
+  attBox.innerHTML = stAtt.length ? stAtt.map(a => {
+    const cls = a.status === 'Присутствовал' ? 'sc-hi' : a.status === 'Уважительная' ? 'sc-md' : 'sc-lo';
     return `
       <div class="r-item">
-        <div style="min-width:0;flex:1;">
-          <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(u.student_name)}</div>
-          <div style="font-size:11px;color:var(--sub);">ID: ${u.tg_id} ${u.username ? '• @'+esc(u.username) : ''}</div>
+        <div>
+          <div style="font-weight:600;font-size:12px;">${esc(a.subject)}</div>
+          <div style="font-size:11px;color:var(--sub);">${a.date.split('-').reverse().join('.')}</div>
         </div>
-        <div class="r-acts">
-          ${protectedAcc ? `
-            <span class="lock-badge"><i data-lucide="lock" style="width:12px;height:12px;"></i>Админ (защищён)</span>
-          ` : `
-            <select style="width:122px;padding:6px 6px;font-size:11px;" onchange="changeUserRole(${u.tg_id}, this.value)">
-              <option value="student" ${u.role==='student'?'selected':''}>Студент</option>
-              <option value="deputy" ${u.role==='deputy'?'selected':''}>Зам. старосты</option>
-              <option value="starosta" ${u.role==='starosta'?'selected':''}>Староста</option>
-              <option value="admin" ${u.role==='admin'?'selected':''}>Администратор</option>
-            </select>
-            <button class="btn-ic del" title="Отвязать аккаунт (сброс регистрации)" onclick="unlinkUserAccount(${u.tg_id}, '${escAttr(u.student_name)}')">
-              <i data-lucide="user-x" style="width:15px;height:15px;"></i>
-            </button>
-          `}
+        <div style="display:flex;align-items:center;gap:4px;">
+          <span class="sc ${cls}" style="font-size:11px;">${esc(a.status)}</span>
+          ${canManage() ? `<button class="btn-ic del" onclick="delRow('attendance',${a.id},async()=>{await loadAttendance();renderProfile();})"><i data-lucide="trash-2" style="width:13px;height:13px;"></i></button>` : ''}
         </div>
-      </div>
-    `;
-  }).join('');
+      </div>`;
+  }).join('') : '<div style="font-size:12px;color:var(--sub);">Отметок посещаемости пока нет</div>';
   lucide.createIcons();
 }
 
-async function changeUserRole(tgId, newRole) {
-  if (!canManage() || isProtectedAdmin(tgId)) return;
-  const { error } = await sb.from('group_users').update({ role: newRole }).eq('tg_id', tgId);
-  if (error) return alert('Ошибка смены роли: ' + error.message);
-  tg?.HapticFeedback?.notificationOccurred('success');
-}
-
-async function unlinkUserAccount(tgId, studentName) {
-  if (!canManage() || isProtectedAdmin(tgId)) return;
-  if (!confirm(`Отвязать Telegram-аккаунт от «${studentName}»? При следующем входе студент сможет выбрать своё ФИО заново.`)) return;
-  const { error } = await sb.from('group_users').delete().eq('tg_id', tgId);
-  if (error) return alert('Ошибка отвязки: ' + error.message);
-  tg?.HapticFeedback?.notificationOccurred('success');
-  await loadUsersList();
-}
-
 // ==========================================
-// ОБЪЯВЛЕНИЯ + РАССЫЛКА ЧЕРЕЗ БОТА
-// ==========================================
-async function loadNews() {
-  const { data } = await sb.from('announcements').select('*').order('created_at', { ascending: false });
-  allNews = data || [];
-  renderNews();
-}
-
-function renderNews() {
-  const list = document.getElementById('n-list');
-  if (!allNews.length) { list.innerHTML = '<div class="empty">Объявлений пока нет</div>'; return; }
-  list.innerHTML = allNews.map(n => `
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px;">
-        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:15px;">${esc(n.title)}</div>
-        <span class="role-tag">${esc(n.author_role || 'Староста')}</span>
-      </div>
-      <div style="font-size:11px;color:var(--sub);margin-bottom:6px;">${new Date(n.created_at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div>
-      <div style="font-size:14px;white-space:pre-wrap;">${esc(n.body)}</div>
-      ${canManage() ? `<div style="text-align:right;margin-top:8px;"><button class="btn btn-del" onclick="delRow('announcements',${n.id},loadNews)">Удалить</button></div>` : ''}
-    </div>
-  `).join('');
-}
-
-async function addNews() {
-  if (!canManage()) return;
-  const title = document.getElementById('n-title').value.trim();
-  const body = document.getElementById('n-body').value.trim();
-  if (!title || !body) return alert('Заполните заголовок и текст');
-  const authorRole = ROLE_NAMES[currentUser?.role] || 'Староста';
-
-  const btn = document.getElementById('btn-send-news');
-  btn.disabled = true;
-
-  const { error } = await sb.from('announcements').insert([{ title, body, author_role: authorRole }]);
-  if (!error) {
-    try {
-      await sb.functions.invoke('broadcast-news', { body: { title, body, authorRole } });
-    } catch (e) {}
-    document.getElementById('n-title').value = '';
-    document.getElementById('n-body').value = '';
-    tg?.HapticFeedback?.notificationOccurred('success');
-    loadNews();
-    alert('Объявление опубликовано и отправлено группе');
-  } else {
-    alert('Ошибка: ' + error.message);
-  }
-  btn.disabled = false;
-}
-
-// ==========================================
-// ОЦЕНКИ И ДЗ
+// ОЦЕНКИ И ПОСЕЩАЕМОСТЬ (ЗАГРУЗКА И ДОБАВЛЕНИЕ)
 // ==========================================
 async function loadGrades() {
   const { data } = await sb.from('grades').select('*').order('created_at', { ascending: false });
@@ -738,6 +556,17 @@ function renderGrades() {
   const sbj = document.getElementById('f-g-subj').value;
   const list = document.getElementById('g-list');
   const flt = allGrades.filter(g => (!st || g.student_name === st) && (!sbj || g.subject === sbj));
+
+  const avgBanner = document.getElementById('grade-avg-banner');
+  const avg = calcNumericAvg(flt);
+  if (avg !== null && (st || sbj)) {
+    avgBanner.style.display = 'block';
+    document.getElementById('grade-avg-val').textContent = avg;
+    document.getElementById('grade-avg-sub').textContent = `${st || 'Все студенты'} • ${sbj || 'Все предметы'}`;
+  } else {
+    avgBanner.style.display = 'none';
+  }
+
   if (!flt.length) { list.innerHTML = '<div class="empty">Оценок пока нет</div>'; return; }
   list.innerHTML = flt.map(g => {
     const n = parseInt(g.grade, 10);
@@ -745,16 +574,12 @@ function renderGrades() {
     return `
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
-          <div>
-            <div style="font-weight:700;font-size:14px;">${esc(g.student_name)}</div>
-            <div style="font-size:12px;color:var(--sub);margin-top:2px;">${esc(g.subject)}</div>
-          </div>
+          <div><div style="font-weight:700;font-size:14px;">${esc(g.student_name)}</div><div style="font-size:12px;color:var(--sub);margin-top:2px;">${esc(g.subject)}</div></div>
           <span class="sc ${cls}">${!isNaN(n)?g.grade+' / 10':esc(g.grade)}</span>
         </div>
-        ${g.comment ? `<div style="font-size:13px;margin-top:6px;color:var(--text);">${esc(g.comment)}</div>` : ''}
-        ${canManage() ? `<div style="text-align:right;margin-top:6px;"><button class="btn btn-del" onclick="delRow('grades',${g.id},loadGrades)">Удалить</button></div>` : ''}
-      </div>
-    `;
+        ${g.comment ? `<div style="font-size:13px;margin-top:6px;">${esc(g.comment)}</div>` : ''}
+        ${canManage() ? `<div style="text-align:right;margin-top:6px;"><button class="btn btn-del" onclick="delRow('grades',${g.id},async()=>{await loadGrades();renderProfile();})">Удалить</button></div>` : ''}
+      </div>`;
   }).join('');
 }
 
@@ -765,192 +590,186 @@ async function addGrade() {
   const grade = document.getElementById('g-val').value;
   const comment = document.getElementById('g-comm').value.trim();
   const { error } = await sb.from('grades').insert([{ student_name, subject, grade, comment }]);
-  if (!error) {
-    document.getElementById('g-comm').value = '';
-    tg?.HapticFeedback?.notificationOccurred('success');
-    loadGrades();
-    alert('Оценка добавлена');
-  } else alert('Ошибка: ' + error.message);
+  if (!error) { document.getElementById('g-comm').value = ''; await loadGrades(); renderProfile(); alert('Оценка сохранена'); }
+  else alert(error.message);
 }
 
-async function loadTasks() {
-  const { data } = await sb.from('tasks').select('*').order('deadline', { ascending: true });
-  allTasks = data || [];
-  renderTasks();
+async function loadAttendance() {
+  const { data } = await sb.from('attendance').select('*').order('date', { ascending: false });
+  allAttendance = data || [];
 }
 
-function renderTasks() {
-  const mode = document.getElementById('f-t-mode').value;
-  const list = document.getElementById('t-list');
-  const flt = mode === 'urgent' ? allTasks.filter(t => t.is_urgent) : allTasks;
-  if (!flt.length) { list.innerHTML = '<div class="empty">Заданий пока нет</div>'; return; }
-  list.innerHTML = flt.map(t => `
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-        <div style="font-weight:700;font-size:14px;">${esc(t.subject)}</div>
-        ${t.is_urgent ? '<span class="urg-tag">Срочно</span>' : ''}
-      </div>
-      <div style="font-size:11px;color:var(--sub);margin:3px 0 6px;">Срок: ${t.deadline ? t.deadline.split('-').reverse().join('.') : 'Без срока'}</div>
-      <div style="font-size:13px;white-space:pre-wrap;">${esc(t.description)}</div>
-      ${canManage() ? `<div style="text-align:right;margin-top:6px;"><button class="btn btn-del" onclick="delRow('tasks',${t.id},loadTasks)">Удалить</button></div>` : ''}
-    </div>
-  `).join('');
-}
-
-async function addTask() {
+async function addAttendance() {
   if (!canManage()) return;
-  const subject = document.getElementById('t-subj').value;
-  const description = document.getElementById('t-desc').value.trim();
-  const deadline = document.getElementById('t-date').value || null;
-  const is_urgent = document.getElementById('t-urg').checked;
-  if (!description) return alert('Введите текст задания');
-  const { error } = await sb.from('tasks').insert([{ subject, description, deadline, is_urgent }]);
-  if (!error) {
-    document.getElementById('t-desc').value = '';
-    document.getElementById('t-urg').checked = false;
-    tg?.HapticFeedback?.notificationOccurred('success');
-    loadTasks();
-    alert('Задание добавлено');
-  } else alert('Ошибка: ' + error.message);
+  const student_name = document.getElementById('att-stud').value;
+  const subject = document.getElementById('att-subj').value;
+  const date = document.getElementById('att-date').value;
+  const status = document.getElementById('att-status').value;
+  const { error } = await sb.from('attendance').insert([{ student_name, subject, date, status }]);
+  if (!error) { await loadAttendance(); renderProfile(); alert('Отметка сохранена'); }
+  else alert(error.message);
 }
 
 // ==========================================
-// РАСПИСАНИЕ
+// СОСТАВ ГРУППЫ, РОЛИ, ДЗ, ПОСТЫ, РАСПИСАНИЕ
 // ==========================================
+async function loadRoster() {
+  const { data } = await sb.from('group_roster').select('*').order('full_name', { ascending: true });
+  if (data && data.length > 0) { rosterList = data.map(r => r.full_name); renderRosterEditor(data); }
+  else {
+    const rows = DEFAULT_STUDENTS.map(full_name => ({ full_name }));
+    const { data: ins } = await sb.from('group_roster').insert(rows).select();
+    rosterList = DEFAULT_STUDENTS; renderRosterEditor(ins || rows);
+  }
+  fillSelect('g-stud', rosterList); fillSelect('att-stud', rosterList);
+  fillSelect('prof-stud-select', rosterList); fillSelect('f-g-stud', rosterList, true);
+}
+
+function renderRosterEditor(rows) {
+  document.getElementById('roster-count').textContent = rows.length;
+  document.getElementById('roster-editor-list').innerHTML = rows.map((r, i) => `
+    <div class="r-item">
+      <span><b style="color:var(--muted);margin-right:5px;">${i+1}.</b>${esc(r.full_name)}</span>
+      ${r.id ? `<div style="display:flex;gap:2px;"><button class="btn-ic edit" onclick="openEditStudent(${r.id},'${escAttr(r.full_name)}')"><i data-lucide="pencil" style="width:14px;height:14px;"></i></button><button class="btn-ic del" onclick="removeStudentFromRoster(${r.id})"><i data-lucide="trash-2" style="width:14px;height:14px;"></i></button></div>` : ''}
+    </div>`).join('');
+  lucide.createIcons();
+}
+
+function openEditStudent(id, oldName) {
+  document.getElementById('edit-stud-id').value = id; document.getElementById('edit-stud-old').value = oldName;
+  document.getElementById('edit-stud-new').value = oldName; document.getElementById('edit-stud-modal').classList.add('open');
+}
+function closeEditStudent() { document.getElementById('edit-stud-modal').classList.remove('open'); }
+async function saveEditedStudent() {
+  const id = Number(document.getElementById('edit-stud-id').value), oldName = document.getElementById('edit-stud-old').value, newName = document.getElementById('edit-stud-new').value.trim();
+  if (!newName || newName === oldName) return closeEditStudent();
+  await sb.from('group_roster').update({ full_name: newName }).eq('id', id);
+  await sb.from('grades').update({ student_name: newName }).eq('student_name', oldName);
+  await sb.from('attendance').update({ student_name: newName }).eq('student_name', oldName);
+  await sb.from('group_users').update({ student_name: newName }).eq('student_name', oldName);
+  closeEditStudent(); await loadRoster(); await loadGrades(); await loadAttendance(); loadUsersList();
+}
+async function addStudentToRoster() {
+  const inp = document.getElementById('new-stud-name'), name = inp.value.trim();
+  if (!name) return;
+  await sb.from('group_roster').insert([{ full_name: name }]); inp.value = ''; await loadRoster();
+}
+async function removeStudentFromRoster(id) {
+  if (confirm('Удалить?')) { await sb.from('group_roster').delete().eq('id', id); await loadRoster(); }
+}
+function copyRoster() { navigator.clipboard.writeText(rosterList.map((s,i)=>`${i+1}. ${s}`).join('\n')); alert('Скопировано'); }
+
+async function loadUsersList() {
+  const { data } = await sb.from('group_users').select('*').order('student_name', { ascending: true });
+  allUsers = data || [];
+  document.getElementById('users-roles-list').innerHTML = allUsers.map(u => `
+    <div class="r-item">
+      <div style="min-width:0;flex:1;"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;">${esc(u.student_name)}</div><div style="font-size:11px;color:var(--sub);">ID: ${u.tg_id}</div></div>
+      ${isProtectedAdmin(u.tg_id) ? `<span class="lock-badge">Админ</span>` : `
+        <select style="width:110px;padding:5px;font-size:11px;" onchange="sb.from('group_users').update({role:this.value}).eq('tg_id',${u.tg_id})">
+          <option value="student" ${u.role==='student'?'selected':''}>Студент</option><option value="deputy" ${u.role==='deputy'?'selected':''}>Зам. старосты</option><option value="starosta" ${u.role==='starosta'?'selected':''}>Староста</option><option value="admin" ${u.role==='admin'?'selected':''}>Админ</option>
+        </select>
+        <button class="btn-ic del" onclick="if(confirm('Отвязать?'))sb.from('group_users').delete().eq('tg_id',${u.tg_id}).then(loadUsersList)"><i data-lucide="user-x" style="width:15px;height:15px;"></i></button>`}
+    </div>`).join('');
+  lucide.createIcons();
+}
+
+async function loadTasks() { const { data } = await sb.from('tasks').select('*').order('deadline', { ascending: true }); allTasks = data || []; renderTasks(); }
+function renderTasks() {
+  const m = document.getElementById('f-t-mode').value, flt = m === 'urgent' ? allTasks.filter(t => t.is_urgent) : allTasks;
+  document.getElementById('t-list').innerHTML = flt.length ? flt.map(t => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;"><div style="font-weight:700;font-size:14px;">${esc(t.subject)}</div>${t.is_urgent?'<span class="urg-tag">Срочно</span>':''}</div>
+      <div style="font-size:11px;color:var(--sub);margin:3px 0 6px;">Срок: ${t.deadline?t.deadline.split('-').reverse().join('.'):'Без срока'}</div>
+      <div style="font-size:13px;white-space:pre-wrap;">${esc(t.description)}</div>
+      ${canManage()?`<div style="text-align:right;margin-top:6px;"><button class="btn btn-del" onclick="delRow('tasks',${t.id},loadTasks)">Удалить</button></div>`:''}
+    </div>`).join('') : '<div class="empty">Заданий нет</div>';
+}
+async function addTask() {
+  const subject = document.getElementById('t-subj').value, description = document.getElementById('t-desc').value.trim(), deadline = document.getElementById('t-date').value || null, is_urgent = document.getElementById('t-urg').checked;
+  if (!description) return alert('Введите задание');
+  await sb.from('tasks').insert([{ subject, description, deadline, is_urgent }]); document.getElementById('t-desc').value = ''; loadTasks(); alert('Добавлено');
+}
+
+async function loadNews() { const { data } = await sb.from('announcements').select('*').order('created_at', { ascending: false }); allNews = data || []; renderNews(); }
+function renderNews() {
+  document.getElementById('n-list').innerHTML = allNews.length ? allNews.map(n => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;"><div style="font-weight:700;font-size:14px;">${esc(n.title)}</div><span class="role-tag">${esc(n.author_role||'Староста')}</span></div>
+      <div style="font-size:11px;color:var(--sub);margin:3px 0 6px;">${new Date(n.created_at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div>
+      <div style="font-size:13px;white-space:pre-wrap;">${esc(n.body)}</div>
+      ${canManage()?`<div style="text-align:right;margin-top:6px;"><button class="btn btn-del" onclick="delRow('announcements',${n.id},loadNews)">Удалить</button></div>`:''}
+    </div>`).join('') : '<div class="empty">Объявлений нет</div>';
+}
+async function addNews() {
+  const title = document.getElementById('n-title').value.trim(), body = document.getElementById('n-body').value.trim();
+  if (!title || !body) return alert('Заполните поля');
+  const authorRole = ROLE_NAMES[currentUser?.role] || 'Староста';
+  await sb.from('announcements').insert([{ title, body, author_role: authorRole }]);
+  try { await sb.functions.invoke('broadcast-news', { body: { title, body, authorRole } }); } catch(e){}
+  document.getElementById('n-title').value = ''; document.getElementById('n-body').value = ''; loadNews(); alert('Опубликовано');
+}
+
 function fmtDay(raw) {
   const m = String(raw||'').trim().match(/^День\s*(\d+)$/i);
   if (!m) return raw || 'Без даты';
   const num = parseInt(m[1],10), wd = ((num-1)%6)+1, wk = Math.floor((num-1)/6)+1;
-  const nm = WEEK_DAYS[String(wd)] || raw;
-  return wk > 1 ? `${nm} • ${wk} нед.` : nm;
+  return wk > 1 ? `${WEEK_DAYS[String(wd)]} • ${wk} нед.` : WEEK_DAYS[String(wd)];
 }
-
 async function loadSchedule(manual) {
-  const box = document.getElementById('sch-box');
   const cached = localStorage.getItem('ngok_sch_v5');
-  if (cached && !manual) {
-    try { scheduleData = JSON.parse(cached); updateDays(); } catch(e){}
-  } else box.innerHTML = '<div class="empty">Загрузка расписания...</div>';
-
-  const urls = [
-    CONFIG.GOOGLE_SHEET_CSV_URL,
-    'https://corsproxy.io/?' + encodeURIComponent(CONFIG.GOOGLE_SHEET_CSV_URL),
-    'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(CONFIG.GOOGLE_SHEET_CSV_URL)
-  ];
-  for (const u of urls) {
+  if (cached && !manual) { try { scheduleData = JSON.parse(cached); updateDays(); } catch(e){} }
+  for (const u of [CONFIG.GOOGLE_SHEET_CSV_URL, 'https://corsproxy.io/?'+encodeURIComponent(CONFIG.GOOGLE_SHEET_CSV_URL)]) {
     try {
-      const r = await fetch(u);
-      if (r.ok) {
-        const txt = await r.text();
-        if (txt && !txt.trim().startsWith('<')) {
-          scheduleData = parseSchedule(parseCSV(txt));
-          localStorage.setItem('ngok_sch_v5', JSON.stringify(scheduleData));
-          updateDays();
-          return;
-        }
+      const r = await fetch(u), txt = await r.text();
+      if (r.ok && txt && !txt.trim().startsWith('<')) {
+        scheduleData = parseSchedule(parseCSV(txt)); localStorage.setItem('ngok_sch_v5', JSON.stringify(scheduleData)); updateDays(); return;
       }
     } catch(e){}
   }
 }
-
 function parseSchedule(rows) {
-  const out = []; let curDay = 'Без даты';
-  for (let i=0; i<rows.length; i++) {
-    const r = rows[i].map(c => String(c||'').replace(/^[.,\s]+/,'').replace(/\s+/g,' ').trim());
-    if (r.every(c=>!c)) continue;
-    if (r[0]) curDay = fmtDay(r[0]);
-    const c1=r[1]||'', c2=r[2]||'', c3=r[3]||'', c4=r[4]||'', c5=r[5]||'';
-    if (/^\d{1,2}$/.test(c1) && c3 && c3 !== c2) {
-      const link = (c5.match(/https?:\/\/[^\s"']+/i)||c4.match(/https?:\/\/[^\s"']+/i)||[''])[0];
-      out.push({ day:curDay, num:c1, time:PAIR_TIMES[c1]||'', subj:c2, teach:c3, room:c4.replace(/https?:\/\/[^\s"']+/gi,'').trim(), link });
+  const out = []; let cur = 'Без даты';
+  for (const raw of rows) {
+    const r = raw.map(c => String(c||'').replace(/^[.,\s]+/,'').replace(/\s+/g,' ').trim());
+    if (r[0]) cur = fmtDay(r[0]);
+    if (/^\d{1,2}$/.test(r[1]||'') && r[3] && r[3] !== r[2]) {
+      const link = ((r[5]||'').match(/https?:\/\/[^\s"']+/i)||(r[4]||'').match(/https?:\/\/[^\s"']+/i)||[''])[0];
+      out.push({ day:cur, num:r[1], time:PAIR_TIMES[r[1]]||'', subj:r[2], teach:r[3], room:(r[4]||'').replace(/https?:\/\/[^\s"']+/gi,'').trim(), link });
     }
   }
   return out;
 }
-
 function updateDays() {
-  const sel = document.getElementById('f-day'), prev = sel.value;
-  const days = [...new Set(scheduleData.map(x=>x.day))];
+  const sel = document.getElementById('f-day'), days = [...new Set(scheduleData.map(x=>x.day))];
   sel.innerHTML = '<option value="">Все дни недели</option>' + days.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
-  if (days.includes(prev)) sel.value = prev;
   renderSchedule();
 }
-
 function renderSchedule() {
   const box = document.getElementById('sch-box'), f = document.getElementById('f-day').value;
   const flt = f ? scheduleData.filter(x=>x.day===f) : scheduleData;
   if (!flt.length) { box.innerHTML = '<div class="empty">Пар нет</div>'; return; }
   const grp = {}; flt.forEach(x => (grp[x.day] = grp[x.day]||[]).push(x));
   box.innerHTML = Object.entries(grp).map(([day, list]) => `
-    <div class="day-box">
-      <div class="day-hd"><span>${esc(day)}</span><span>${list.length} пар</span></div>
-      ${list.map(l => `
-        <div class="l-row">
-          <div class="l-time"><div class="l-num">${esc(l.num)}</div><div class="l-hr">${esc(l.time)}</div></div>
-          <div class="l-info">
-            <div class="l-subj">${esc(l.subj)}</div>
-            <div class="l-teach"><i data-lucide="user-check" style="width:12px;height:12px;flex-shrink:0;"></i><span>${esc(l.teach)}</span></div>
-          </div>
-          <div class="l-room">
-            ${l.link ? `<a href="${esc(l.link)}" target="_blank" class="onl-btn"><i data-lucide="video" style="width:12px;height:12px;"></i>Войти</a>` : ''}
-            <span style="font-size:11px;font-weight:700;">${esc(l.room||'—')}</span>
-          </div>
-        </div>
-      `).join('')}
-    </div>
-  `).join('');
-  lucide.createIcons();
+    <div class="day-box"><div class="day-hd"><span>${esc(day)}</span><span>${list.length} пар</span></div>
+    ${list.map(l => `<div class="l-row"><div class="l-time"><div class="l-num">${esc(l.num)}</div><div class="l-hr">${esc(l.time)}</div></div>
+    <div class="l-info"><div class="l-subj">${esc(l.subj)}</div><div class="l-teach">${esc(l.teach)}</div></div>
+    <div class="l-room">${l.link?`<a href="${esc(l.link)}" target="_blank" class="onl-btn">Войти</a>`:''}<span style="font-size:11px;font-weight:700;">${esc(l.room||'—')}</span></div></div>`).join('')}</div>`).join('');
 }
-
 function parseCSV(s) {
   const a=[]; let q=false;
   for(let r=0,c=0,i=0;i<s.length;i++){
     let ch=s[i],nx=s[i+1]; a[r]=a[r]||[]; a[r][c]=a[r][c]||'';
-    if(ch=='"'&&q&&nx=='"'){a[r][c]+=ch;++i;continue}
-    if(ch=='"'){q=!q;continue}
-    if(ch==','&&!q){++c;continue}
-    if((ch=='\r'&&nx=='\n'||ch=='\n'||ch=='\r')&&!q){++r;c=0;if(ch=='\r'&&nx=='\n')++i;continue}
-    a[r][c]+=ch;
-  }
-  return a;
+    if(ch=='"'&&q&&nx=='"'){a[r][c]+=ch;++i;continue} if(ch=='"'){q=!q;continue} if(ch==','&&!q){++c;continue}
+    if((ch=='\r'&&nx=='\n'||ch=='\n'||ch=='\r')&&!q){++r;c=0;if(ch=='\r'&&nx=='\n')++i;continue} a[r][c]+=ch;
+  } return a;
 }
-
-function fillSelect(id, arr, keep) {
-  const s = document.getElementById(id);
-  if (!keep) s.innerHTML = '';
-  arr.forEach(v => { const o=document.createElement('option'); o.value=v; o.textContent=v; s.appendChild(o); });
-}
-
-function swTab(id, title, btn) {
-  document.querySelectorAll('.sec').forEach(x=>x.classList.remove('active'));
-  document.getElementById('sec-'+id).classList.add('active');
-  document.querySelectorAll('#b-nav button').forEach(x=>x.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById('hd-title').textContent = title;
-  lucide.createIcons();
-}
-
-function swAdmin(id, btn) {
-  document.querySelectorAll('.a-pan').forEach(x=>x.classList.remove('active'));
-  document.getElementById('ap-'+id).classList.add('active');
-  document.querySelectorAll('.a-tab').forEach(x=>x.classList.remove('active'));
-  btn.classList.add('active');
-}
-
-async function delRow(tbl, id, cb) {
-  if (!canManage()) return;
-  if (!confirm('Удалить запись?')) return;
-  await sb.from(tbl).delete().eq('id', id);
-  cb();
-}
-
-function esc(s) {
-  return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-}
-
-function escAttr(s) {
-  return String(s||'').replace(/['"\\]/g, '');
-}
+function fillSelect(id, arr, keep) { const s = document.getElementById(id); if (!keep) s.innerHTML = ''; arr.forEach(v => { const o=document.createElement('option'); o.value=v; o.textContent=v; s.appendChild(o); }); }
+function swTab(id, title, btn) { document.querySelectorAll('.sec').forEach(x=>x.classList.remove('active')); document.getElementById('sec-'+id).classList.add('active'); document.querySelectorAll('#b-nav button').forEach(x=>x.classList.remove('active')); btn.classList.add('active'); document.getElementById('hd-title').textContent = title; if(id==='profile')renderProfile(); lucide.createIcons(); }
+function swAdmin(id, btn) { document.querySelectorAll('.a-pan').forEach(x=>x.classList.remove('active')); document.getElementById('ap-'+id).classList.add('active'); document.querySelectorAll('.a-tab').forEach(x=>x.classList.remove('active')); btn.classList.add('active'); }
+async function delRow(tbl, id, cb) { if (canManage() && confirm('Удалить?')) { await sb.from(tbl).delete().eq('id', id); cb(); } }
+function esc(s) { return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function escAttr(s) { return String(s||'').replace(/['"\\]/g, ''); }
 
 initApp();
 </script>
