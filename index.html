@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>НГОК • CRM Старосты</title>
+  <title>Журнал, ребятки</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,11 +11,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      /* Фирменная палитра Новосибирского городского открытого колледжа (НГОК) */
-      --ngok-primary: #1B365D;      /* Глубокий академический синий */
+      --ngok-primary: #1B365D;
       --ngok-primary-light: #2B528C;
-      --ngok-accent: #E63946;       /* Энергичный кораллово-красный акцент НГОК */
-      --ngok-mint: #E8F5E9;         /* Фирменный светло-зелёный для таблиц расписания */
+      --ngok-accent: #E63946;
+      --ngok-mint: #E8F5E9;
       --ngok-mint-text: #1B4332;
       --ngok-bg: #F4F6FA;
       --ngok-card: #FFFFFF;
@@ -39,7 +38,6 @@
       padding-bottom: 84px;
     }
 
-    /* Шапка в стиле сайта opencollege-nsk.ru */
     header {
       background: linear-gradient(135deg, var(--ngok-primary) 0%, #102442 100%);
       color: #ffffff;
@@ -104,7 +102,6 @@
     .section { display: none; }
     .section.active { display: block; }
 
-    /* Карточки в стиле современного интерфейса НГОК */
     .card {
       background: var(--ngok-card);
       border-radius: 14px;
@@ -208,7 +205,6 @@
       margin-top: 8px;
     }
 
-    /* Бейдж оценки (1–10 баллов) */
     .grade-pill {
       padding: 5px 11px;
       border-radius: 10px;
@@ -333,7 +329,6 @@
       line-height: 1.25;
     }
 
-    /* Нижняя панель навигации */
     nav {
       position: fixed;
       bottom: 0;
@@ -395,7 +390,7 @@
     <span class="ngok-logo-badge">НГОК</span>
     <div class="header-titles">
       <h1 id="page-title">Расписание</h1>
-      <span>Открытый колледж • CRM группы</span>
+      <span>НГОК поняли да</span>
     </div>
   </div>
   <span class="role-badge" id="role-badge">Загрузка...</span>
@@ -412,7 +407,7 @@
       <button class="primary refresh-btn" onclick="loadSchedule()" title="Обновить расписание">🔄</button>
     </div>
     <div id="schedule-container">
-      <div class="empty">Загрузка расписания...</div>
+      <div class="empty">Загрузка расписания НГОК...</div>
     </div>
   </div>
 
@@ -443,7 +438,7 @@
           <option value="1">1 балл</option>
           <option value="Зачёт">Зачёт</option>
           <option value="Незачёт">Незачёт</option>
-          <option value="Н">Н (Неявка)</option>
+          <option value="Н">Н</option>
         </select>
       </div>
       <div class="form-group">
@@ -636,10 +631,10 @@
 
     if (!CONFIG.STAROSTA_TG_ID || userId === String(CONFIG.STAROSTA_TG_ID)) {
       isAdmin = true;
-      document.getElementById('role-badge').textContent = 'Староста';
+      document.getElementById('role-badge').textContent = 'Админ';
       document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'block');
     } else {
-      document.getElementById('role-badge').textContent = user?.first_name || 'Студент НГОК';
+      document.getElementById('role-badge').textContent = user?.first_name || 'Учащийся';
     }
 
     populateSelect('grade-student', STUDENTS);
@@ -674,11 +669,11 @@
   }
 
   // ==========================================
-  // 1. GOOGLE ТАБЛИЦЫ (ОБХОД WEBVIEW + УМНЫЙ ПАРСЕР)
+  // 1. GOOGLE ТАБЛИЦЫ (JSONP Gviz + 3 РЕЗЕРВНЫХ КАНАЛА)
   // ==========================================
   function cleanText(str) {
     if (!str) return '';
-    return str.replace(/^[.,\s]+/, '').replace(/\s+/g, ' ').trim();
+    return String(str).replace(/^[.,\s]+/, '').replace(/\s+/g, ' ').trim();
   }
 
   function isTimeStr(str) {
@@ -689,38 +684,98 @@
     return /^\d{1,2}$/.test(str);
   }
 
-  async function fetchSheetText(url) {
+  // Нативный Google Visualization JSONP — работает без CORS и прокси в любом браузере и WebView
+  function loadViaGvizJSONP(pubUrl) {
+    return new Promise((resolve, reject) => {
+      const match = pubUrl.match(/\/d\/e\/([^\/]+)/);
+      const gidMatch = pubUrl.match(/gid=(\d+)/);
+      if (!match) return reject(new Error('Invalid URL'));
+
+      const pubId = match[1];
+      const gid = gidMatch ? gidMatch[1] : '0';
+      const cbName = 'gvizCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+
+      const script = document.createElement('script');
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error('JSONP timeout'));
+      }, 8000);
+
+      function cleanup() {
+        clearTimeout(timer);
+        delete window[cbName];
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+
+      window[cbName] = function(response) {
+        cleanup();
+        try {
+          if (!response || !response.table || !response.table.rows) {
+            return reject(new Error('Bad gviz response'));
+          }
+          const rows = response.table.rows.map(r => {
+            if (!r || !r.c) return [];
+            return r.c.map(cell => {
+              if (!cell) return '';
+              return (cell.f !== undefined && cell.f !== null) ? String(cell.f) : (cell.v !== undefined && cell.v !== null ? String(cell.v) : '');
+            });
+          });
+          resolve(rows);
+        } catch (err) {
+          reject(err);
+        }
+      };
+
+      script.onerror = function() {
+        cleanup();
+        reject(new Error('Script load error'));
+      };
+
+      script.src = `https://docs.google.com/spreadsheets/d/e/${pubId}/gviz/tq?gid=${gid}&tqx=out:json;responseHandler:${cbName}&_=${Date.now()}`;
+      document.body.appendChild(script);
+    });
+  }
+
+  async function fetchSheetRows(url) {
+    // Канал 1: Google Gviz JSONP (обходит CORS и редиректы WebView на 100%)
     try {
-      const res = await fetch(url, { cache: 'no-store' });
+      const rows = await loadViaGvizJSONP(url);
+      if (rows && rows.length > 0) return rows;
+    } catch (e) {}
+
+    // Канал 2: Прямой fetch CSV
+    try {
+      const res = await fetch(url);
       if (res.ok) {
         const text = await res.text();
-        if (text && !text.trim().startsWith('<!DOCTYPE')) return text;
+        if (text && !text.trim().startsWith('<!DOCTYPE')) return parseCSV(text);
       }
     } catch (e) {}
 
-    const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
-    const proxyRes = await fetch(proxyUrl, { cache: 'no-store' });
-    if (proxyRes.ok) {
-      const text = await proxyRes.text();
-      if (text && !text.trim().startsWith('<!DOCTYPE')) return text;
-    }
+    // Канал 3: Резервный прокси corsproxy.io
+    try {
+      const res2 = await fetch('https://corsproxy.io/?' + encodeURIComponent(url));
+      if (res2.ok) {
+        const text = await res2.text();
+        if (text && !text.trim().startsWith('<!DOCTYPE')) return parseCSV(text);
+      }
+    } catch (e) {}
 
-    throw new Error('Fetch failed');
+    throw new Error('All fetch methods failed');
   }
 
   async function loadSchedule() {
     const container = document.getElementById('schedule-container');
     container.innerHTML = '<div class="empty">Загрузка расписания НГОК...</div>';
     try {
-      const csvText = await fetchSheetText(CONFIG.GOOGLE_SHEET_CSV_URL);
-      const rows = parseCSV(csvText);
+      const rows = await fetchSheetRows(CONFIG.GOOGLE_SHEET_CSV_URL);
 
       scheduleData = [];
       let currentDay = 'Без даты';
       const daysSet = new Set();
 
       for (let i = 0; i < rows.length; i++) {
-        const r = rows[i].map(c => c.trim());
+        const r = rows[i].map(c => cleanText(c));
         if (r.every(c => !c)) continue;
 
         if (i === 0 && (r[0].toLowerCase().includes('дата') || r[1].toLowerCase().includes('занятие') || r[1].toLowerCase().includes('№'))) {
@@ -743,7 +798,7 @@
           let teacher = '';
           let room = cleanText(c4);
 
-          const nextRow = (i + 1 < rows.length) ? rows[i + 1].map(c => c.trim()) : null;
+          const nextRow = (i + 1 < rows.length) ? rows[i + 1].map(c => cleanText(c)) : null;
           if (nextRow && isTimeStr(nextRow[1]) && (!nextRow[0] || nextRow[0] === currentDay)) {
             time = nextRow[1];
             teacher = cleanText(nextRow[2]);
@@ -757,7 +812,7 @@
         }
 
         if (isTimeStr(c1)) {
-          const nextRow = (i + 1 < rows.length) ? rows[i + 1].map(c => c.trim()) : null;
+          const nextRow = (i + 1 < rows.length) ? rows[i + 1].map(c => cleanText(c)) : null;
           if (nextRow && isPairNum(nextRow[1]) && (!nextRow[0] || nextRow[0] === currentDay)) {
             const pairNum = nextRow[1];
             const time = c1;
@@ -798,7 +853,7 @@
 
       renderSchedule();
     } catch (e) {
-      container.innerHTML = '<div class="empty">Не удалось загрузить таблицу. Нажмите «🔄» ещё раз или проверьте подключение.</div>';
+      container.innerHTML = '<div class="empty">Не удалось загрузить таблицу. Нажмите «🔄» ещё раз.</div>';
     }
   }
 
@@ -1046,7 +1101,7 @@
       tg.HapticFeedback?.notificationOccurred('success');
       loadNews();
     } else {
-      alert('Ошибка: ' + error.message);
+      alert('Опа, ошибочка: ' + error.message);
     }
   }
 
