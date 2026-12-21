@@ -3,118 +3,273 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>CRM Старосты</title>
+  <title>НГОК • CRM Старосты</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #ffffff);
-      --secondary-bg: var(--tg-theme-secondary-bg-color, #f4f4f5);
-      --text: var(--tg-theme-text-color, #18181b);
-      --hint: var(--tg-theme-hint-color, #71717a);
-      --btn: var(--tg-theme-button-color, #2563eb);
-      --btn-text: var(--tg-theme-button-text-color, #ffffff);
-      --border: rgba(128, 128, 128, 0.25);
-      --danger: #ef4444;
-      --ngok-green: #d9ead3;
-      --ngok-green-border: #93c47d;
-      --ngok-green-text: #1e3a1e;
+      /* Фирменная палитра Новосибирского городского открытого колледжа (НГОК) */
+      --ngok-primary: #1B365D;      /* Глубокий академический синий */
+      --ngok-primary-light: #2B528C;
+      --ngok-accent: #E63946;       /* Энергичный кораллово-красный акцент НГОК */
+      --ngok-mint: #E8F5E9;         /* Фирменный светло-зелёный для таблиц расписания */
+      --ngok-mint-text: #1B4332;
+      --ngok-bg: #F4F6FA;
+      --ngok-card: #FFFFFF;
+      --ngok-text: #1E293B;
+      --ngok-muted: #64748B;
+      --ngok-border: #E2E8F0;
+      --danger: #DC2626;
+      --success: #059669;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
 
+    body {
+      background: var(--ngok-bg);
+      color: var(--ngok-text);
+      padding-bottom: 84px;
+    }
+
+    /* Шапка в стиле сайта opencollege-nsk.ru */
     header {
+      background: linear-gradient(135deg, var(--ngok-primary) 0%, #102442 100%);
+      color: #ffffff;
       padding: 14px 16px;
-      background: var(--secondary-bg);
-      border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; z-index: 10;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    header h1 { font-size: 18px; font-weight: 700; }
-    .role-badge {
-      font-size: 12px; padding: 4px 10px; border-radius: 12px;
-      background: var(--btn); color: var(--btn-text); font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 14px rgba(27, 54, 93, 0.18);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
-    .container { padding: 14px; max-width: 650px; margin: 0 auto; }
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ngok-logo-badge {
+      background: var(--ngok-accent);
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 6px rgba(230, 57, 70, 0.35);
+    }
+
+    .header-titles h1 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .header-titles span {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.75);
+      display: block;
+    }
+
+    .role-badge {
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      font-weight: 600;
+      backdrop-filter: blur(4px);
+    }
+
+    .container {
+      padding: 14px;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
     .section { display: none; }
     .section.active { display: block; }
 
+    /* Карточки в стиле современного интерфейса НГОК */
     .card {
-      background: var(--secondary-bg);
-      border-radius: 12px;
-      padding: 14px;
+      background: var(--ngok-card);
+      border-radius: 14px;
+      padding: 16px;
       margin-bottom: 12px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--ngok-border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
-    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
-    .card-title { font-weight: 600; font-size: 15px; }
-    .card-meta { font-size: 12px; color: var(--hint); margin-bottom: 6px; }
-    .card-body { font-size: 14px; line-height: 1.4; white-space: pre-wrap; }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ngok-primary);
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: var(--ngok-muted);
+      margin-bottom: 6px;
+    }
+
+    .card-body {
+      font-size: 14px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      color: var(--ngok-text);
+    }
 
     .form-group { margin-bottom: 12px; }
-    label { display: block; font-size: 13px; color: var(--hint); margin-bottom: 4px; }
-    select, input, textarea {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--text);
-      font-size: 14px; outline: none;
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ngok-muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
     }
-    textarea { resize: vertical; min-height: 70px; }
+
+    select, input, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--ngok-border);
+      background: #F8FAFC;
+      color: var(--ngok-text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--ngok-primary);
+      background: #FFFFFF;
+    }
+
+    textarea { resize: vertical; min-height: 75px; }
 
     button.primary {
-      width: 100%; padding: 12px; border: none; border-radius: 10px;
-      background: var(--btn); color: var(--btn-text);
-      font-size: 15px; font-weight: 600; cursor: pointer;
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--ngok-accent);
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(230, 57, 70, 0.25);
+      transition: transform 0.1s, opacity 0.2s;
     }
+
+    button.primary:active { transform: scale(0.98); }
     button.primary:disabled { opacity: 0.6; }
+
+    button.refresh-btn {
+      width: auto;
+      padding: 10px 14px;
+      background: var(--ngok-primary);
+      box-shadow: 0 3px 8px rgba(27, 54, 93, 0.2);
+    }
+
     button.delete-btn {
-      background: none; border: none; color: var(--danger);
-      font-size: 12px; cursor: pointer; padding: 2px 6px; margin-top: 8px;
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+      margin-top: 8px;
     }
 
+    /* Бейдж оценки (1–10 баллов) */
     .grade-pill {
-      padding: 4px 10px; border-radius: 8px; font-weight: 700; font-size: 14px;
-      background: var(--btn); color: var(--btn-text); white-space: nowrap;
+      padding: 5px 11px;
+      border-radius: 10px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      background: var(--ngok-primary);
+      color: #ffffff;
+      white-space: nowrap;
     }
+    .grade-pill.high { background: #059669; }
+    .grade-pill.mid { background: #D97706; }
+    .grade-pill.low { background: var(--ngok-accent); }
+
     .urgent-tag {
-      display: inline-block; background: var(--danger); color: #fff;
-      font-size: 11px; padding: 2px 6px; border-radius: 6px; font-weight: 600;
+      display: inline-block;
+      background: var(--ngok-accent);
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
     }
 
-    /* =========================================================
-       ТАБЛИЦА РАСПИСАНИЯ В СТИЛЕ НГОК (КАК НА СКРИНШОТЕ)
-       ========================================================= */
+    /* ТАБЛИЦА РАСПИСАНИЯ В СТИЛЕ НГОК */
     .day-schedule-block {
       margin-bottom: 18px;
-      border: 1.5px solid #888;
-      border-radius: 8px;
+      border: 1.5px solid #94A3B8;
+      border-radius: 12px;
       overflow: hidden;
-      background: var(--bg);
+      background: var(--ngok-card);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
     }
+
     .day-banner {
-      background: var(--ngok-green);
-      color: var(--ngok-green-text);
+      background: var(--ngok-mint);
+      color: var(--ngok-mint-text);
+      font-family: 'Montserrat', sans-serif;
       font-weight: 700;
       font-size: 14px;
-      padding: 8px 12px;
-      border-bottom: 1.5px solid #888;
+      padding: 9px 12px;
+      border-bottom: 1.5px solid #94A3B8;
       text-align: center;
       text-transform: lowercase;
     }
+
     .ngok-table {
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
     }
+
     .ngok-table th {
-      background: var(--secondary-bg);
+      background: #F1F5F9;
       font-size: 11px;
       font-weight: 700;
-      color: var(--text);
-      border-bottom: 1.5px solid #888;
-      border-right: 1px solid #999;
-      padding: 6px 4px;
+      color: var(--ngok-primary);
+      border-bottom: 1.5px solid #94A3B8;
+      border-right: 1px solid #CBD5E1;
+      padding: 7px 4px;
       text-align: center;
       line-height: 1.25;
     }
@@ -124,81 +279,125 @@
     .col-room { width: 62px; }
 
     .ngok-table td {
-      border-bottom: 1px solid #999;
-      border-right: 1px solid #999;
+      border-bottom: 1px solid #CBD5E1;
+      border-right: 1px solid #CBD5E1;
       vertical-align: middle;
       text-align: center;
     }
     .ngok-table td:last-child { border-right: none; }
     .ngok-table tr:last-child td { border-bottom: none; }
 
-    /* Ячейка Занятие № + Время */
     .cell-pair {
       padding: 8px 4px;
-      background: var(--secondary-bg);
+      background: #F8FAFC;
     }
+
     .pair-number {
+      font-family: 'Montserrat', sans-serif;
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 800;
+      color: var(--ngok-primary);
       margin-bottom: 4px;
     }
+
     .pair-time {
       font-size: 11px;
-      color: var(--hint);
-      border-top: 1px dashed #aaa;
+      color: var(--ngok-muted);
+      border-top: 1px dashed #CBD5E1;
       padding-top: 4px;
       white-space: nowrap;
     }
 
-    /* Ячейка Дисциплина (сверху) / Преподаватель (снизу) */
-    .cell-main {
-      padding: 0;
-    }
+    .cell-main { padding: 0; }
     .subject-part {
       padding: 8px 8px;
       font-size: 13px;
       font-weight: 600;
+      color: var(--ngok-text);
       line-height: 1.3;
-      border-bottom: 1px solid #bbb;
+      border-bottom: 1px solid #E2E8F0;
     }
     .teacher-part {
       padding: 6px 8px;
       font-size: 12px;
-      color: var(--hint);
+      color: var(--ngok-muted);
       line-height: 1.25;
     }
 
-    /* Ячейка Аудитория */
     .cell-room {
       padding: 6px 4px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
+      color: var(--ngok-primary);
       word-break: break-word;
       line-height: 1.25;
     }
 
+    /* Нижняя панель навигации */
     nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: var(--secondary-bg); border-top: 1px solid var(--border);
-      display: flex; justify-content: space-around; padding: 8px 4px;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #FFFFFF;
+      border-top: 1px solid var(--ngok-border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px 10px;
       z-index: 20;
+      box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.05);
     }
-    nav button {
-      background: none; border: none; color: var(--hint);
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 11px; cursor: pointer; flex: 1;
-    }
-    nav button.active { color: var(--btn); font-weight: 600; }
-    nav span.icon { font-size: 18px; }
 
-    .filter-row { display: flex; gap: 8px; margin-bottom: 12px; }
-    .empty { text-align: center; color: var(--hint); padding: 24px 0; font-size: 14px; }
+    nav button {
+      background: none;
+      border: none;
+      color: var(--ngok-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      flex: 1;
+      transition: color 0.15s;
+    }
+
+    nav button.active {
+      color: var(--ngok-accent);
+      font-weight: 700;
+    }
+
+    nav span.icon { font-size: 19px; }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--ngok-muted);
+      padding: 28px 12px;
+      font-size: 14px;
+      line-height: 1.4;
+      background: var(--ngok-card);
+      border-radius: 12px;
+      border: 1px dashed var(--ngok-border);
+    }
   </style>
 </head>
 <body>
 
 <header>
-  <h1 id="page-title">Расписание</h1>
+  <div class="brand-block">
+    <span class="ngok-logo-badge">НГОК</span>
+    <div class="header-titles">
+      <h1 id="page-title">Расписание</h1>
+      <span>Открытый колледж • CRM группы</span>
+    </div>
+  </div>
   <span class="role-badge" id="role-badge">Загрузка...</span>
 </header>
 
@@ -210,17 +409,17 @@
       <select id="filter-day" onchange="renderSchedule()">
         <option value="">Все дни недели</option>
       </select>
-      <button class="primary" onclick="loadSchedule()" style="width:auto; padding: 10px 14px;">🔄</button>
+      <button class="primary refresh-btn" onclick="loadSchedule()" title="Обновить расписание">🔄</button>
     </div>
     <div id="schedule-container">
       <div class="empty">Загрузка расписания...</div>
     </div>
   </div>
 
-  <!-- 2. ОЦЕНКИ -->
+  <!-- 2. ОЦЕНКИ (1–10 БАЛЛОВ) -->
   <div id="sec-grades" class="section">
     <div id="admin-grade-form" class="card admin-only" style="display:none;">
-      <div class="card-title" style="margin-bottom:10px;">➕ Выставить оценку</div>
+      <div class="card-title" style="margin-bottom:12px;">➕ Выставить оценку (10-балльная шкала)</div>
       <div class="form-group">
         <label>Студент</label>
         <select id="grade-student"></select>
@@ -232,10 +431,16 @@
       <div class="form-group">
         <label>Оценка / Статус</label>
         <select id="grade-value">
-          <option value="5">5 (Отлично)</option>
-          <option value="4">4 (Хорошо)</option>
-          <option value="3">3 (Удовлетворительно)</option>
-          <option value="2">2 (Неудовлетворительно)</option>
+          <option value="10">10 баллов</option>
+          <option value="9">9 баллов</option>
+          <option value="8">8 баллов</option>
+          <option value="7">7 баллов</option>
+          <option value="6">6 баллов</option>
+          <option value="5">5 баллов</option>
+          <option value="4">4 балла</option>
+          <option value="3">3 балла</option>
+          <option value="2">2 балла</option>
+          <option value="1">1 балл</option>
           <option value="Зачёт">Зачёт</option>
           <option value="Незачёт">Незачёт</option>
           <option value="Н">Н (Неявка)</option>
@@ -243,7 +448,7 @@
       </div>
       <div class="form-group">
         <label>Комментарий (дата, тема работы)</label>
-        <input type="text" id="grade-comment" placeholder="Например: Семинар 12.12">
+        <input type="text" id="grade-comment" placeholder="Например: Семинар 21.12">
       </div>
       <button class="primary" onclick="addGrade()">Сохранить оценку</button>
     </div>
@@ -262,7 +467,7 @@
   <!-- 3. ДОМАШНИЕ ЗАДАНИЯ И ДЕДЛАЙНЫ -->
   <div id="sec-tasks" class="section">
     <div id="admin-task-form" class="card admin-only" style="display:none;">
-      <div class="card-title" style="margin-bottom:10px;">➕ Добавить ДЗ / Дедлайн</div>
+      <div class="card-title" style="margin-bottom:12px;">➕ Добавить ДЗ / Дедлайн</div>
       <div class="form-group">
         <label>Предмет</label>
         <select id="task-subject"></select>
@@ -277,7 +482,7 @@
       </div>
       <div class="form-group" style="display:flex; align-items:center; gap:8px;">
         <input type="checkbox" id="task-urgent" style="width:auto;">
-        <label for="task-urgent" style="margin:0;">Срочный дедлайн 🔥</label>
+        <label for="task-urgent" style="margin:0; text-transform:none; font-size:13px;">Срочный дедлайн 🔥</label>
       </div>
       <button class="primary" onclick="addTask()">Добавить задание</button>
     </div>
@@ -294,7 +499,7 @@
   <!-- 4. СООБЩЕНИЯ ГРУППЕ -->
   <div id="sec-news" class="section">
     <div id="admin-news-form" class="card admin-only" style="display:none;">
-      <div class="card-title" style="margin-bottom:10px;">📢 Новое объявление группе</div>
+      <div class="card-title" style="margin-bottom:12px;">📢 Новое объявление группе</div>
       <div class="form-group">
         <label>Заголовок</label>
         <input type="text" id="news-title" placeholder="Важная информация...">
@@ -434,7 +639,7 @@
       document.getElementById('role-badge').textContent = 'Староста';
       document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'block');
     } else {
-      document.getElementById('role-badge').textContent = user?.first_name || 'Студент';
+      document.getElementById('role-badge').textContent = user?.first_name || 'Студент НГОК';
     }
 
     populateSelect('grade-student', STUDENTS);
@@ -469,7 +674,7 @@
   }
 
   // ==========================================
-  // 1. GOOGLE ТАБЛИЦЫ (ПАРСЕР СТРУКТУРЫ НГОК)
+  // 1. GOOGLE ТАБЛИЦЫ (ОБХОД WEBVIEW + УМНЫЙ ПАРСЕР)
   // ==========================================
   function cleanText(str) {
     if (!str) return '';
@@ -484,13 +689,30 @@
     return /^\d{1,2}$/.test(str);
   }
 
+  async function fetchSheetText(url) {
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (res.ok) {
+        const text = await res.text();
+        if (text && !text.trim().startsWith('<!DOCTYPE')) return text;
+      }
+    } catch (e) {}
+
+    const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+    const proxyRes = await fetch(proxyUrl, { cache: 'no-store' });
+    if (proxyRes.ok) {
+      const text = await proxyRes.text();
+      if (text && !text.trim().startsWith('<!DOCTYPE')) return text;
+    }
+
+    throw new Error('Fetch failed');
+  }
+
   async function loadSchedule() {
     const container = document.getElementById('schedule-container');
-    container.innerHTML = '<div class="empty">Загрузка расписания...</div>';
+    container.innerHTML = '<div class="empty">Загрузка расписания НГОК...</div>';
     try {
-      const res = await fetch(CONFIG.GOOGLE_SHEET_CSV_URL + '&t=' + Date.now());
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const csvText = await res.text();
+      const csvText = await fetchSheetText(CONFIG.GOOGLE_SHEET_CSV_URL);
       const rows = parseCSV(csvText);
 
       scheduleData = [];
@@ -514,7 +736,6 @@
         const c3 = r[3] || '';
         const c4 = r[4] || '';
 
-        // Случай 1: В таблице сначала идёт строка номера пары и дисциплины (как на скриншоте НГОК), а следующей строкой — время и преподаватель
         if (isPairNum(c1)) {
           const pairNum = c1;
           const subject = cleanText(c2);
@@ -535,7 +756,6 @@
           continue;
         }
 
-        // Случай 2: Сначала идёт строка времени и преподавателя, а под ней строка номера пары и дисциплины
         if (isTimeStr(c1)) {
           const nextRow = (i + 1 < rows.length) ? rows[i + 1].map(c => c.trim()) : null;
           if (nextRow && isPairNum(nextRow[1]) && (!nextRow[0] || nextRow[0] === currentDay)) {
@@ -578,7 +798,7 @@
 
       renderSchedule();
     } catch (e) {
-      container.innerHTML = '<div class="empty">Не удалось загрузить таблицу. Проверьте доступ «Все, у кого есть ссылка».</div>';
+      container.innerHTML = '<div class="empty">Не удалось загрузить таблицу. Нажмите «🔄» ещё раз или проверьте подключение.</div>';
     }
   }
 
@@ -607,7 +827,7 @@
             <thead>
               <tr>
                 <th class="col-pair">Занятие<br>№</th>
-                <th>Дисциплина<br><span style="font-weight:400; color:var(--hint);">Преподаватель</span></th>
+                <th>Дисциплина<br><span style="font-weight:400; color:var(--ngok-muted);">Преподаватель</span></th>
                 <th class="col-room">Ауд.</th>
               </tr>
             </thead>
@@ -658,7 +878,7 @@
   }
 
   // ==========================================
-  // 2. ОЦЕНКИ (SUPABASE)
+  // 2. ОЦЕНКИ (1–10 БАЛЛОВ, SUPABASE)
   // ==========================================
   async function loadGrades() {
     const { data, error } = await sb.from('grades').select('*').order('created_at', { ascending: false });
@@ -666,6 +886,18 @@
       allGrades = data || [];
       renderGrades();
     }
+  }
+
+  function getGradeClass(val) {
+    const num = parseInt(val, 10);
+    if (!isNaN(num)) {
+      if (num >= 8) return 'high';
+      if (num >= 5) return 'mid';
+      return 'low';
+    }
+    if (val === 'Зачёт') return 'high';
+    if (val === 'Незачёт' || val === 'Н') return 'low';
+    return '';
   }
 
   function renderGrades() {
@@ -683,19 +915,24 @@
       return;
     }
 
-    list.innerHTML = filtered.map(g => `
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">${escapeHtml(g.student_name)}</div>
-            <div class="card-meta">${escapeHtml(g.subject)}</div>
+    list.innerHTML = filtered.map(g => {
+      const cls = getGradeClass(g.grade);
+      const isNum = !isNaN(parseInt(g.grade, 10));
+      const label = isNum ? `${escapeHtml(g.grade)} / 10` : escapeHtml(g.grade);
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">${escapeHtml(g.student_name)}</div>
+              <div class="card-meta">${escapeHtml(g.subject)}</div>
+            </div>
+            <span class="grade-pill ${cls}">${label}</span>
           </div>
-          <span class="grade-pill">${escapeHtml(g.grade)}</span>
+          ${g.comment ? `<div class="card-body">${escapeHtml(g.comment)}</div>` : ''}
+          ${isAdmin ? `<button class="delete-btn" onclick="deleteRow('grades', ${g.id}, loadGrades)">Удалить</button>` : ''}
         </div>
-        ${g.comment ? `<div class="card-body">${escapeHtml(g.comment)}</div>` : ''}
-        ${isAdmin ? `<button class="delete-btn" onclick="deleteRow('grades', ${g.id}, loadGrades)">Удалить</button>` : ''}
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
 
   async function addGrade() {
