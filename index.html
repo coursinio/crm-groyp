@@ -53,7 +53,7 @@
       <strong id="page-title">Посещаемость</strong>
       <span class="sync-status" id="sync-status">Загрузка...</span>
     </div>
-    <span class="role-badge" onclick="toggleRole()" id="role-btn">Режим: Староста</span>
+    <span class="role-badge" onclick="toggleRole()" id="role-btn">Режим: Администратор</span>
   </div>
 
   <!-- 1. ПОСЕЩАЕМОСТЬ -->
@@ -78,7 +78,7 @@
     <div class="card admin-only">
       <select id="hw-subj"></select>
       <input type="text" id="hw-text" placeholder="Что задали...">
-      <button class="action-btn" onclick="addTask('hw')">Добавить ДЗ</button>
+      <button class="action-btn" onclick="addTask('hw')">Новое домашнее задание</button>
     </div>
     <div id="hw-list"></div>
   </div>
@@ -88,7 +88,7 @@
     <div class="card admin-only">
       <input type="text" id="dl-title" placeholder="Название (напр. Сдать доклад)">
       <input type="date" id="dl-date">
-      <button class="action-btn" onclick="addTask('dl')">Добавить дедлайн</button>
+      <button class="action-btn" onclick="addTask('dl')">Новый дедлайн дедлайн</button>
     </div>
     <div id="dl-list"></div>
   </div>
@@ -97,7 +97,7 @@
   <div class="tabs">
     <div class="tab active" onclick="switchTab('att', 'Посещаемость', this)">Посещаемость</div>
     <div class="tab" onclick="switchTab('grades', 'Оценки', this)">Оценки</div>
-    <div class="tab" onclick="switchTab('hw', 'Домашка', this)">ДЗ</div>
+    <div class="tab" onclick="switchTab('hw', 'Домашние задания', this)">Домашние задания</div>
     <div class="tab" onclick="switchTab('deadlines', 'Дедлайны', this)">Дедлайны</div>
   </div>
 
@@ -242,7 +242,7 @@
             <button class="st-btn ${status==='absent'?'active-absent':''}" onclick="setAtt('${key}','${st}','absent')">Н</button>
           </div>`;
       } else {
-        const labels = { present: 'Был', late: 'Опоздал', absent: 'Н', '': '—' };
+        const labels = { present: '✅ Был', late: '⚠️ Опоздал', absent: '❌ Н', '': '—' };
         controls = `<span>${labels[status]}</span>`;
       }
       row.innerHTML = `<span class="student-name">${idx + 1}. ${st}</span>${controls}`;
