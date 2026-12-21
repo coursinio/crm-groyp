@@ -116,7 +116,7 @@
   <!-- 1. РАСПИСАНИЕ (GOOGLE ТАБЛИЦЫ) -->
   <div id="sec-schedule" class="section active">
     <div class="card">
-      <div class="card-meta">Синхронизация с Google Таблицей группы</div>
+      <div class="card-meta">Жду актуальную информацию</div>
       <button class="primary" onclick="loadSchedule()" style="margin-top:6px;">🔄 Обновить расписание</button>
     </div>
     <div id="schedule-container" class="table-wrap">
@@ -146,6 +146,7 @@
           <option value="Зачёт">Зачёт</option>
           <option value="Незачёт">Незачёт</option>
           <option value="Н">Н (Неявка)</option>
+          <option value="Автомат"></option>
         </select>
       </div>
       <div class="form-group">
@@ -241,7 +242,7 @@
     SUPABASE_URL: 'https://zpdctlxczytdspktobxi.supabase.co',
     SUPABASE_ANON_KEY: 'sb_publishable_R4xWo-ck8DsMGkgaxsNxDw_ksGRAfWC',
     // Ссылка на CSV из Google Таблицы: Файл -> Поделиться -> Опубликовать в интернете -> Выбрать лист и формат CSV
-    GOOGLE_SHEET_CSV_URL: 'https://docs.google.com/spreadsheets/d/e/1jZUvovHmMCboLGQ2dBvy8WrGtbLOofFE-F-boWt10iM/pub?output=csv',
+    GOOGLE_SHEET_CSV_URL: 'https://google.com/spreadsheets/d/e/2PACX-1vT9N2rOd1gHhekya0Tx3Vux_bmrET59GhkSQPj_9nUyWnvAgkQdYznup8wPi-r1qpTm-1HfJzdoJ6WP/pub?gid=1509164901&single=true&output=csv',
     // Telegram ID старосты (узнать можно через @userinfobot). Оставьте пустым, чтобы временно дать права всем для теста
     STAROSTA_TG_ID: ''
   };
