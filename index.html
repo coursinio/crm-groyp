@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Журнал</title>
-  <script src="https://telegram.org"></script>
-  <script src="https://jsdelivr.net"></script>
+  <title>CRM Старосты</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: var(--tg-theme-bg-color, #ffffff);
@@ -19,28 +19,31 @@
     body { margin: 0; padding: 12px 12px 70px; background: var(--bg); color: var(--text); }
     
     .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .role-badge { font-size: 12px; padding: 4px 8px; border-radius: 6px; background: var(--btn); color: var(--btn-text); cursor: pointer; }
+    .role-badge { font-size: 12px; padding: 4px 8px; border-radius: 6px; background: var(--btn); color: var(--btn-text); cursor: pointer; display: none; }
     .sync-status { font-size: 11px; color: var(--hint); margin-left: 8px; }
     
-    .tabs { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: var(--sec-bg); border-top: 1px solid rgba(0,0,0,0.1); }
+    .tabs { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: var(--sec-bg); border-top: 1px solid rgba(0,0,0,0.1); z-index: 100; }
     .tab { flex: 1; padding: 12px 4px; text-align: center; font-size: 12px; color: var(--hint); cursor: pointer; }
     .tab.active { color: var(--btn); font-weight: bold; }
     .section { display: none; }
     .section.active { display: block; }
 
     .card { background: var(--sec-bg); padding: 12px; border-radius: 10px; margin-bottom: 10px; }
-    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.05); }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.05); gap: 6px; }
     .row:last-child { border-bottom: none; }
+    .student-name { font-size: 13px; line-height: 1.25; flex: 1; }
     
-    .status-group { display: flex; gap: 4px; }
-    .st-btn { border: 1px solid var(--hint); background: transparent; color: var(--text); padding: 4px 8px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    .status-group { display: flex; gap: 4px; flex-shrink: 0; }
+    .st-btn { border: 1px solid var(--hint); background: transparent; color: var(--text); padding: 5px 7px; border-radius: 6px; font-size: 11px; cursor: pointer; white-space: nowrap; }
     .st-btn.active-present { background: #34c759; color: #fff; border-color: #34c759; }
     .st-btn.active-absent { background: #ff3b30; color: #fff; border-color: #ff3b30; }
     .st-btn.active-late { background: #ff9500; color: #fff; border-color: #ff9500; }
 
-    select, input, button.action-btn { width: 100%; padding: 10px; margin-bottom: 8px; border-radius: 8px; border: 1px solid var(--hint); background: var(--bg); color: var(--text); }
+    select, input, button.action-btn { width: 100%; padding: 10px; margin-bottom: 8px; border-radius: 8px; border: 1px solid var(--hint); background: var(--bg); color: var(--text); font-size: 14px; }
     button.action-btn { background: var(--btn); color: var(--btn-text); border: none; font-weight: bold; cursor: pointer; }
-    .grade-pill { display: inline-block; padding: 2px 8px; border-radius: 12px; background: var(--btn); color: var(--btn-text); font-weight: bold; margin-left: 4px; font-size: 12px; }
+    .grade-pill { display: inline-block; padding: 2px 7px; border-radius: 10px; background: var(--btn); color: var(--btn-text); font-weight: bold; margin: 2px 0 2px 4px; font-size: 11px; }
+    .admin-only { display: none; }
+    .del-btn { float: right; color: #ff3b30; font-size: 12px; cursor: pointer; padding: 2px 6px; }
   </style>
 </head>
 <body>
@@ -57,11 +60,7 @@
   <div id="sec-att" class="section active">
     <div class="card">
       <input type="date" id="att-date" onchange="renderAttendance()">
-      <select id="att-subject" onchange="renderAttendance()">
-        <option value="Математика">Математика (Лекция)</option>
-        <option value="Программирование">Программирование (Практика)</option>
-        <option value="Физика">Физика (Лаб.)</option>
-      </select>
+      <select id="att-subject" onchange="renderAttendance()"></select>
     </div>
     <div class="card" id="att-list"></div>
   </div>
@@ -69,11 +68,7 @@
   <!-- 2. ОЦЕНКИ -->
   <div id="sec-grades" class="section">
     <div class="card">
-      <select id="grade-subject" onchange="renderGrades()">
-        <option value="Математика">Математика</option>
-        <option value="Программирование">Программирование</option>
-        <option value="Физика">Физика</option>
-      </select>
+      <select id="grade-subject" onchange="renderGrades()"></select>
     </div>
     <div class="card" id="grades-list"></div>
   </div>
@@ -81,9 +76,9 @@
   <!-- 3. ДОМАШНЕЕ ЗАДАНИЕ -->
   <div id="sec-hw" class="section">
     <div class="card admin-only">
-      <input type="text" id="hw-subj" placeholder="Предмет">
+      <select id="hw-subj"></select>
       <input type="text" id="hw-text" placeholder="Что задали...">
-      <button class="action-btn" onclick="addTask('hw')">Новое домашнее задание</button>
+      <button class="action-btn" onclick="addTask('hw')">Добавить ДЗ</button>
     </div>
     <div id="hw-list"></div>
   </div>
@@ -91,9 +86,9 @@
   <!-- 4. ДЕДЛАЙНЫ -->
   <div id="sec-deadlines" class="section">
     <div class="card admin-only">
-      <input type="text" id="dl-title" placeholder="Название (напр. Сдать курсовую)">
+      <input type="text" id="dl-title" placeholder="Название (напр. Сдать доклад)">
       <input type="date" id="dl-date">
-      <button class="action-btn" onclick="addTask('dl')">Новый дедлайн</button>
+      <button class="action-btn" onclick="addTask('dl')">Добавить дедлайн</button>
     </div>
     <div id="dl-list"></div>
   </div>
@@ -102,7 +97,7 @@
   <div class="tabs">
     <div class="tab active" onclick="switchTab('att', 'Посещаемость', this)">Посещаемость</div>
     <div class="tab" onclick="switchTab('grades', 'Оценки', this)">Оценки</div>
-    <div class="tab" onclick="switchTab('hw', 'Домашка', this)">Домашние задания</div>
+    <div class="tab" onclick="switchTab('hw', 'Домашка', this)">ДЗ</div>
     <div class="tab" onclick="switchTab('deadlines', 'Дедлайны', this)">Дедлайны</div>
   </div>
 
@@ -110,15 +105,81 @@
   const tg = window.Telegram.WebApp;
   tg.expand();
 
-  // ВСТАВЬТЕ ВАШИ ДАННЫЕ ИЗ SUPABASE НИЖЕ:
-  const SUPABASE_URL = 'sb_publishable_R4xWo-ck8DsMGkgaxsNxDw_ksGRAfWC';
+  // ================= НАСТРОЙКИ (ВПИШИТЕ ДАННЫЕ SUPABASE) =================
+  const SUPABASE_URL = 'zpdctlxczytdspktobxi';
   const SUPABASE_KEY = 'sb_publishable_R4xWo-ck8DsMGkgaxsNxDw_ksGRAfWC';
+  
+  // Ваш Telegram ID (староста)
+  const ADMIN_IDS = [6245261079]; 
+  // ======================================================================
+
+  // Список группы (30 человек по алфавиту)
+  const students = [
+    "Абдикенов Абдулазиз Маралбекович",
+    "Абдиллаев Тилек Кайратбекович",
+    "Авдеева Анастасия Дмитриевна",
+    "Баранова Анжела Евгеньевна",
+    "Будаева Дарима Жаргаловна",
+    "Васильева Алифтина Геннадьевна",
+    "Гаврилова Валерия Евгеньевна",
+    "Денисова Софья Дмитриевна",
+    "Заркова Алёна Дмитриевна",
+    "Каханов Дмитрий Александрович",
+    "Коробова Ксения Юрьевна",
+    "Кошелев Николай Евгеньевич",
+    "Курдакова Юлия Михайловна",
+    "Курзин Данил Денисович",
+    "Куцый Роман Евгеньевич",
+    "Логинов Кирилл Олегович",
+    "Максумов Азизбек Азимович",
+    "Новикова Инга Алексеевна",
+    "Папшов Алексей Николаевич",
+    "Пиминов Дмитрий Алексеевич",
+    "Райн Мария Андреевна",
+    "Рой Алина Алексеевна",
+    "Сулейманова Элина Ринатовна",
+    "Харисов Михаил Витальевич",
+    "Чайка Алиса Романовна",
+    "Черний Матвей Антонович",
+    "Чернова Софья Александровна",
+    "Чичигин Степан Вячеславович",
+    "Шагай Богдан Евгеньевич",
+    "Шамаева Анастасия Евгеньевна"
+  ];
+
+  // Список предметов
+  const subjects = [
+    "История России",
+    "Иностранный язык",
+    "Физическая культура",
+    "Основы финансовой грамотности",
+    "Общая и социальная психология",
+    "Информационные технологии в профессиональной деятельности",
+    "Теория государства и права",
+    "Конституционное право России",
+    "Административное право",
+    "Введение в проектную деятельность",
+    "Тактико-специальная подготовка",
+    "Делопроизводство и режим секретности"
+  ];
+
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  let isAdmin = true;
-  const students = ["Иванов Иван", "Петрова Анна", "Сидоров Алексей", "Смирнова Мария"];
-  let db = { attendance: {}, grades: {}, hw: [], dl: [] };
+  const currentUserId = tg.initDataUnsafe?.user?.id;
+  const canEdit = ADMIN_IDS.includes(currentUserId);
+  let isAdmin = canEdit;
 
+  if (canEdit) {
+    document.getElementById('role-btn').style.display = 'inline-block';
+    document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'block');
+  }
+
+  ['att-subject', 'grade-subject', 'hw-subj'].forEach(id => {
+    const sel = document.getElementById(id);
+    sel.innerHTML = subjects.map(s => `<option value="${s}">${s}</option>`).join('');
+  });
+
+  let db = { attendance: {}, grades: {}, hw: [], dl: [] };
   document.getElementById('att-date').valueAsDate = new Date();
 
   async function loadDB() {
@@ -146,6 +207,7 @@
   }
 
   function toggleRole() {
+    if (!canEdit) return;
     isAdmin = !isAdmin;
     document.getElementById('role-btn').innerText = isAdmin ? "Режим: Староста" : "Режим: Студент";
     document.querySelectorAll('.admin-only').forEach(el => el.style.display = isAdmin ? 'block' : 'none');
@@ -166,7 +228,7 @@
     const container = document.getElementById('att-list');
     container.innerHTML = '';
 
-    students.forEach(st => {
+    students.forEach((st, idx) => {
       const status = dayData[st] || '';
       const row = document.createElement('div');
       row.className = 'row';
@@ -180,17 +242,17 @@
             <button class="st-btn ${status==='absent'?'active-absent':''}" onclick="setAtt('${key}','${st}','absent')">Н</button>
           </div>`;
       } else {
-        const labels = { present: '✅ Был', late: '⚠️ Опоздал', absent: '❌ Н', '': '—' };
+        const labels = { present: 'Был', late: 'Опоздал', absent: 'Н', '': '—' };
         controls = `<span>${labels[status]}</span>`;
       }
-      row.innerHTML = `<span>${st}</span>${controls}`;
+      row.innerHTML = `<span class="student-name">${idx + 1}. ${st}</span>${controls}`;
       container.appendChild(row);
     });
   }
 
   function setAtt(key, student, status) {
     if (!db.attendance[key]) db.attendance[key] = {};
-    db.attendance[key][student] = status;
+    db.attendance[key][student] = (db.attendance[key][student] === status) ? '' : status;
     renderAttendance();
     saveDB();
   }
@@ -201,24 +263,34 @@
     const container = document.getElementById('grades-list');
     container.innerHTML = '';
 
-    students.forEach(st => {
+    students.forEach((st, idx) => {
       const stGrades = subjData[st] || [];
-      const pills = stGrades.map(g => `<span class="grade-pill">${g}</span>`).join('');
-      const addBtn = isAdmin ? `<button class="st-btn" onclick="addGrade('${subj}','${st}')">+ Добавить оценку</button>` : '';
+      const pills = stGrades.map((g, gIdx) => 
+        `<span class="grade-pill" ${isAdmin ? `onclick="removeGrade('${subj}','${st}',${gIdx})"` : ''}>${g}</span>`
+      ).join('');
+      const addBtn = isAdmin ? `<button class="st-btn" onclick="addGrade('${subj}','${st}')">+ Оценка</button>` : '';
       
       const row = document.createElement('div');
       row.className = 'row';
-      row.innerHTML = `<div>${st} ${pills}</div>${addBtn}`;
+      row.innerHTML = `<div class="student-name">${idx + 1}. ${st} ${pills}</div>${addBtn}`;
       container.appendChild(row);
     });
   }
 
   function addGrade(subj, student) {
-    const val = prompt(`Оценка для ${student} по предмету ${subj} (2-5):`);
-    if (val && ['2','3','4','5'].includes(val.trim())) {
+    const val = prompt(`Оценка для ${student} (2, 3, 4, 5 или Зач):`);
+    if (val && val.trim() !== '') {
       if (!db.grades[subj]) db.grades[subj] = {};
       if (!db.grades[subj][student]) db.grades[subj][student] = [];
       db.grades[subj][student].push(val.trim());
+      renderGrades();
+      saveDB();
+    }
+  }
+
+  function removeGrade(subj, student, gIdx) {
+    if (confirm(`Удалить оценку "${db.grades[subj][student][gIdx]}" у ${student}?`)) {
+      db.grades[subj][student].splice(gIdx, 1);
       renderGrades();
       saveDB();
     }
@@ -230,6 +302,43 @@
       const text = document.getElementById('hw-text').value;
       if (!subj || !text) return;
       db.hw.unshift({ subj, text });
-      document.getElementById('hw-subj').value = '';
       document.getElementById('hw-text').value = '';
     } else {
+      const title = document.getElementById('dl-title').value;
+      const date = document.getElementById('dl-date').value;
+      if (!title || !date) return;
+      db.dl.unshift({ title, date });
+      document.getElementById('dl-title').value = '';
+    }
+    renderTasks();
+    saveDB();
+  }
+
+  function deleteTask(type, index) {
+    if (confirm('Удалить эту запись?')) {
+      db[type].splice(index, 1);
+      renderTasks();
+      saveDB();
+    }
+  }
+
+  function renderTasks() {
+    document.getElementById('hw-list').innerHTML = (db.hw || []).map((item, idx) => 
+      `<div class="card">
+        ${isAdmin ? `<span class="del-btn" onclick="deleteTask('hw', ${idx})">✕</span>` : ''}
+        <strong>${item.subj}</strong><br><small>${item.text}</small>
+      </div>`
+    ).join('');
+    
+    document.getElementById('dl-list').innerHTML = (db.dl || []).map((item, idx) => 
+      `<div class="card">
+        ${isAdmin ? `<span class="del-btn" onclick="deleteTask('dl', ${idx})">✕</span>` : ''}
+        <strong>${item.title}</strong><br><small>Срок до: ${item.date}</small>
+      </div>`
+    ).join('');
+  }
+
+  loadDB();
+</script>
+</body>
+</html>
