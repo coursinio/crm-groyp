@@ -508,8 +508,8 @@ nav button.mid-btn.active .mid-ico {
 
 <div id="tg-block-modal" class="modal-bg">
   <div class="modal-box" style="text-align:center;">
-    <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:17px;margin-bottom:8px;">Доступ ограничен</h2>
-    <p style="font-size:13px;color:var(--sub);margin-bottom:14px;">Вход возможен только через Telegram-бота или с авторизованного ноутбука.</p>
+    <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:17px;margin-bottom:8px;">Стоять, доступ воспрещён</h2>
+    <p style="font-size:13px;color:var(--sub);margin-bottom:14px;">В целях безопаности вход ограничен с браузеров. Заходи через Telegram-бота</p>
     <div style="display:flex;gap:6px;">
       <input type="password" id="laptop-pin-input" placeholder="PIN-код ноутбука" style="text-align:center;">
       <button class="btn btn-navy" onclick="unlockLaptopDevice()">Войти</button>
@@ -539,7 +539,7 @@ nav button.mid-btn.active .mid-ico {
 </div>
 
 <header>
-  <div class="brand"><div class="mark">НГОК</div><div><h1 id="hd-title">Расписание</h1><p>Группа ПД-925/4</p></div></div>
+  <div class="brand"><div class="mark">ПД-925.4</div><div><h1 id="hd-title">Расписание</h1><p>спокойно</p></div></div>
   <div class="chip" id="role-chip"><i data-lucide="user" style="width:12px;height:12px;"></i><span id="role-lbl">Проверка...</span></div>
 </header>
 
@@ -549,31 +549,14 @@ nav button.mid-btn.active .mid-ico {
       <select id="f-day" onchange="renderSchedule()"><option value="">Все дни недели</option></select>
       <button class="btn btn-sq" onclick="loadSchedule(true)"><i data-lucide="refresh-cw" style="width:17px;height:17px;"></i></button>
     </div>
-    <div id="sch-box"><div class="empty">Загрузка расписания...</div></div>
-  </div>
-
-  <div id="sec-grades" class="sec">
-    <div class="row">
-      <select id="f-g-stud" onchange="onStudentFilterChange()"><option value="">Все студенты</option></select>
-      <select id="f-g-subj" onchange="renderGrades()"><option value="">Все предметы</option></select>
-    </div>
-    <div id="grade-avg-banner" class="card" style="display:none;background:rgba(59,130,246,0.16);border-color:rgba(96,165,250,0.38);">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div style="font-size:11px;font-weight:700;color:#93C5FD;text-transform:uppercase;">Среднее арифметическое</div>
-          <div style="font-size:12px;color:var(--sub);" id="grade-avg-sub">По числовым оценкам (1–10)</div>
-        </div>
-        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:800;color:#60A5FA;" id="grade-avg-val">0.00</div>
-      </div>
-    </div>
-    <div id="g-list"></div>
+    <div id="sch-box"><div class="empty">Подожди, загружаю...</div></div>
   </div>
 
   <div id="sec-profile" class="sec">
     <div class="card" style="background:linear-gradient(145deg,rgba(30,58,138,0.35),rgba(15,23,42,0.75));border-color:rgba(96,165,250,0.28);">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
         <div>
-          <div style="font-size:11px;color:var(--sub);text-transform:uppercase;font-weight:700;">Карточка студента</div>
+          <div style="font-size:11px;color:var(--sub);text-transform:uppercase;font-weight:700;">ЗДРАВСТВУЙ,</div>
           <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:800;margin-top:3px;" id="prof-name">—</div>
           <div style="font-size:11px;color:var(--sub);margin-top:4px;" id="prof-meta">Telegram ID: —</div>
         </div>
@@ -600,7 +583,7 @@ nav button.mid-btn.active .mid-ico {
 
   <div id="sec-tasks" class="sec">
     <div class="row">
-      <select id="f-t-mode" onchange="renderTasks()"><option value="all">Все задания и сроки</option><option value="urgent">Только срочные дедлайны</option></select>
+      <select id="f-t-mode" onchange="renderTasks()"><option value="all">Все задания и сроки</option><option value="urgent">Только срочные</option></select>
     </div>
     <div id="t-list"></div>
     <h3 style="font-size:14px;margin:14px 0 8px;">Объявления группы</h3>
@@ -609,17 +592,17 @@ nav button.mid-btn.active .mid-ico {
 
   <div id="sec-admin" class="sec">
     <div class="a-tabs">
-      <button class="a-tab active" onclick="swAdmin('grade',this)"><i data-lucide="award" style="width:14px;height:14px;"></i><span>Оценка</span></button>
-      <button class="a-tab" onclick="swAdmin('att',this)"><i data-lucide="user-check" style="width:14px;height:14px;"></i><span>Явка</span></button>
-      <button class="a-tab" onclick="swAdmin('task',this)"><i data-lucide="book-plus" style="width:14px;height:14px;"></i><span>ДЗ</span></button>
-      <button class="a-tab" onclick="swAdmin('news',this)"><i data-lucide="megaphone" style="width:14px;height:14px;"></i><span>Пост</span></button>
+      <button class="a-tab active" onclick="swAdmin('grade',this)"><i data-lucide="award" style="width:14px;height:14px;"></i><span>Оценки</span></button>
+      <button class="a-tab" onclick="swAdmin('att',this)"><i data-lucide="user-check" style="width:14px;height:14px;"></i><span>Посещамость</span></button>
+      <button class="a-tab" onclick="swAdmin('task',this)"><i data-lucide="book-plus" style="width:14px;height:14px;"></i><span>Домашние задания</span></button>
+      <button class="a-tab" onclick="swAdmin('news',this)"><i data-lucide="megaphone" style="width:14px;height:14px;"></i><span>Объявить</span></button>
       <button class="a-tab" onclick="swAdmin('roster',this)"><i data-lucide="users" style="width:14px;height:14px;"></i><span>Группа</span></button>
-      <button class="a-tab" onclick="swAdmin('roles',this)"><i data-lucide="shield" style="width:14px;height:14px;"></i><span>Роли</span></button>
+      <button class="a-tab" onclick="swAdmin('roles',this)"><i data-lucide="shield" style="width:14px;height:14px;"></i><span>Права</span></button>
     </div>
 
     <div id="ap-grade" class="a-pan active">
       <div class="card">
-        <h3 style="font-size:14px;margin-bottom:10px;">Выставить оценку (1–10)</h3>
+        <h3 style="font-size:14px;margin-bottom:10px;">Выставить оценку</h3>
         <div style="margin-bottom:9px;"><select id="g-stud"></select></div>
         <div style="margin-bottom:9px;"><select id="g-subj"></select></div>
         <div style="margin-bottom:9px;">
@@ -634,6 +617,13 @@ nav button.mid-btn.active .mid-ico {
         <button class="btn btn-red" onclick="addGrade()">Сохранить оценку</button>
       </div>
     </div>
+      <div class="card" style="border-color:rgba(251,191,36,0.35);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="font-size:14px;">Заявки студентов на одобрение</h3>
+          <span class="urg-tag" id="pending-reqs-badge">0</span>
+        </div>
+        <div id="admin-grade-reqs"><div style="font-size:12px;color:var(--sub);">Новых заявок нет</div></div>
+      </div>
 
     <div id="ap-att" class="a-pan">
       <div class="card">
@@ -682,8 +672,8 @@ nav button.mid-btn.active .mid-ico {
       </div>
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <h3 style="font-size:14px;">Состав (<span id="roster-count">0</span>)</h3>
-          <button class="btn btn-del" onclick="copyRoster()">Копировать</button>
+          <h3 style="font-size:14px;">Список (<span id="roster-count">0</span>)</h3>
+          <button class="btn btn-del" onclick="copyRoster()">Скопировать</button>
         </div>
         <div id="roster-editor-list"></div>
       </div>
@@ -693,7 +683,7 @@ nav button.mid-btn.active .mid-ico {
       <div class="card" style="background:rgba(15,23,42,0.55);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <div>
-            <div style="font-size:13px;font-weight:700;">Вайтлист этого браузера</div>
+            <div style="font-size:13px;font-weight:700;">Whitelist</div>
             <div style="font-size:11px;color:var(--sub);" id="wl-status-text">Проверка...</div>
           </div>
           <button class="btn btn-navy" id="wl-toggle-btn" style="padding:7px 10px;font-size:11px;" onclick="toggleWhitelistDevice()">Добавить</button>
@@ -702,15 +692,58 @@ nav button.mid-btn.active .mid-ico {
       <div class="card"><div id="users-roles-list"></div></div>
     </div>
   </div>
+</div>  
+
+<!-- 2. ОЦЕНКИ + СР. АРИФМЕТИЧЕСКОЕ -->
+  <div id="sec-grades" class="sec">
+    <div class="row" style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px;">
+      <select id="f-g-stud" onchange="onStudentFilterChange()"><option value="">Все студенты</option></select>
+      <select id="f-g-subj" onchange="renderGrades()"><option value="">Все предметы</option></select>
+    </div>
+
+    <div id="suggest-grade-wrap" style="margin-bottom:14px;">
+      <button class="btn btn-navy" style="width:100%;" onclick="toggleSuggestBox()">
+        <i data-lucide="plus-circle" style="width:16px;height:16px;flex-shrink:0;"></i>
+        <span>Предложить свою оценку на проверку</span>
+      </button>
+      <div id="suggest-grade-box" class="card" style="display:none;margin-top:10px;border-color:rgba(96,165,250,0.4);">
+        <h3 style="font-size:14px;margin-bottom:8px;">Заявка на добавление оценки</h3>
+        <div style="font-size:12px;color:var(--sub);margin-bottom:8px;">Студент: <b style="color:#fff;" id="sug-stud-label">—</b></div>
+        <div style="margin-bottom:8px;"><select id="sug-subj"></select></div>
+        <div style="margin-bottom:8px;">
+          <select id="sug-val">
+            <option value="10">10 баллов</option><option value="9">9 баллов</option><option value="8">8 баллов</option>
+            <option value="7">7 баллов</option><option value="6">6 баллов</option><option value="5">5 баллов</option>
+            <option value="4">4 балла</option><option value="3">3 балла</option><option value="2">2 балла</option>
+            <option value="1">1 балл</option><option value="Зачёт">Зачёт</option><option value="Незачёт">Незачёт</option>
+          </select>
+        </div>
+        <div style="margin-bottom:10px;"><input id="sug-comm" placeholder="Комментарий (дата пары, за что оценка)"></div>
+        <button class="btn btn-red" onclick="submitGradeRequest()">Отправить на одобрение</button>
+      </div>
+      <div id="my-grade-reqs" style="margin-top:10px;"></div>    
+<div id="grade-avg-banner" class="card" style="display:none;background:rgba(59,130,246,0.16);border-color:rgba(96,165,250,0.38);">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#93C5FD;text-transform:uppercase;">Среднее арифметическое</div>
+          <div style="font-size:12px;color:var(--sub);" id="grade-avg-sub">По числовым оценкам (1–10)</div>
+        </div>
+        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:800;color:#60A5FA;" id="grade-avg-val">0.00</div>
+      </div>
+    </div>
+    <div id="g-list"></div>
+  </div>
 </div>
+
+    </div>
 
 <!-- НИЖНЯЯ НАВИГАЦИЯ: ПРОФИЛЬ ПО СЕРЕДИНЕ -->
 <nav id="b-nav">
-  <button class="active" onclick="swTab('schedule','Расписание',this)"><i data-lucide="calendar-days" style="width:18px;height:18px;"></i><span>Пары</span></button>
+  <button class="active" onclick="swTab('schedule','Список пар',this)"><i data-lucide="calendar-days" style="width:18px;height:18px;"></i><span>Пары</span></button>
   <button onclick="swTab('grades','Оценки',this)"><i data-lucide="graduation-cap" style="width:18px;height:18px;"></i><span>Оценки</span></button>
-  <button class="mid-btn" onclick="swTab('profile','Профиль',this)"><div class="mid-ico"><i data-lucide="user-circle" style="width:22px;height:22px;"></i></div><span>Профиль</span></button>
-  <button onclick="swTab('tasks','Задания и чат',this)"><i data-lucide="clipboard-list" style="width:18px;height:18px;"></i><span>Задания</span></button>
-  <button id="nav-adm" style="display:none;" onclick="swTab('admin','Управление',this)"><i data-lucide="shield-check" style="width:18px;height:18px;"></i><span>Панель</span></button>
+  <button class="mid-btn" onclick="swTab('profile','Профиль',this)"><div class="mid-ico"><i data-lucide="user-circle" style="width:22px;height:22px;"></i></div><span>Я</span></button>
+  <button onclick="swTab('tasks','Задания',this)"><i data-lucide="clipboard-list" style="width:18px;height:18px;"></i><span>Задания</span></button>
+  <button id="nav-adm" style="display:none;" onclick="swTab('admin','Админ',this)"><i data-lucide="shield-check" style="width:18px;height:18px;"></i><span>Инструменты</span></button>
 </nav>
 <script>
 const P_URL = 'https:' + '//';
@@ -757,7 +790,7 @@ const tg = window.Telegram?.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
 const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
 
-let currentUser = null, rosterList = [], allUsers = [], scheduleData = [], allGrades = [], allAttendance = [], allTasks = [], allNews = [];
+let currentUser = null, rosterList = [], allUsers = [], scheduleData = [], allGrades = [], allAttendance = [], allTasks = [], allNews = [], allGradeReqs = [];
 
 function isProtectedAdmin(id) { return CONFIG.PROTECTED_ADMIN_IDS.includes(String(id)); }
 function isLaptopWhitelisted() { return localStorage.getItem('ngok_laptop_wl') === CONFIG.WHITELIST_TOKEN; }
@@ -778,7 +811,7 @@ function toggleWhitelistDevice() {
 function updateWhitelistUI() {
   const txt = document.getElementById('wl-status-text'), btn = document.getElementById('wl-toggle-btn');
   if (!txt) return;
-  txt.textContent = isLaptopWhitelisted() ? 'Устройство в вайтлисте' : 'Не в вайтлисте';
+  txt.textContent = isLaptopWhitelisted() ? 'Устройство авторизовано' : 'Не в вайтлисте';
   btn.textContent = isLaptopWhitelisted() ? 'Удалить' : 'Добавить';
 }
 
@@ -797,14 +830,14 @@ async function initApp() {
 
   document.getElementById('att-date').valueAsDate = new Date();
   fillSelect('g-subj', SUBJECTS); fillSelect('f-g-subj', SUBJECTS, true);
-  fillSelect('t-subj', SUBJECTS); fillSelect('att-subj', SUBJECTS);
+  fillSelect('t-subj', SUBJECTS); fillSelect('att-subj', SUBJECTS); fillSelect('sug-subj', SUBJECTS);
+
 
   await loadRoster();
   await initAuth(tgUser);
 
   loadSchedule(false);
-  await Promise.all([loadGrades(), loadAttendance(), loadTasks(), loadNews()]);
-  renderProfile();
+    await Promise.all([loadGrades(), loadAttendance(), loadTasks(), loadNews(), loadGradeRequests()]);
 }
 
 async function initAuth(tgUser) {
@@ -861,7 +894,10 @@ function applyUserSession(user) {
   if (target && [...document.getElementById('prof-stud-select').options].some(o => o.value === target)) {
     document.getElementById('prof-stud-select').value = target;
   }
-  renderGrades(); renderProfile();
+    renderGrades(); renderProfile();
+  const sugLbl = document.getElementById('sug-stud-label');
+  if (sugLbl) sugLbl.textContent = user.student_name;
+  renderGradeRequests();
 }
 
 function onStudentFilterChange() {
@@ -1052,7 +1088,7 @@ async function loadUsersList() {
   document.getElementById('users-roles-list').innerHTML = allUsers.map(u => `
     <div class="r-item">
       <div style="min-width:0;flex:1;"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;">${esc(u.student_name)}</div><div style="font-size:11px;color:var(--sub);">ID: ${u.tg_id}</div></div>
-      ${isProtectedAdmin(u.tg_id) ? `<span class="lock-badge">Админ</span>` : `
+      ${isProtectedAdmin(u.tg_id) ? `<span class="lock-badge">Администратор</span>` : `
         <select style="width:110px;padding:5px;font-size:11px;" onchange="sb.from('group_users').update({role:this.value}).eq('tg_id',${u.tg_id})">
           <option value="student" ${u.role==='student'?'selected':''}>Студент</option><option value="deputy" ${u.role==='deputy'?'selected':''}>Зам. старосты</option><option value="starosta" ${u.role==='starosta'?'selected':''}>Староста</option><option value="admin" ${u.role==='admin'?'selected':''}>Админ</option>
         </select>
@@ -1070,7 +1106,7 @@ function renderTasks() {
       <div style="font-size:11px;color:var(--sub);margin:3px 0 6px;">Срок: ${t.deadline?t.deadline.split('-').reverse().join('.'):'Без срока'}</div>
       <div style="font-size:13px;white-space:pre-wrap;">${esc(t.description)}</div>
       ${canManage()?`<div style="text-align:right;margin-top:6px;"><button class="btn btn-del" onclick="delRow('tasks',${t.id},loadTasks)">Удалить</button></div>`:''}
-    </div>`).join('') : '<div class="empty">Заданий нет</div>';
+    </div>`).join('') : '<div class="empty">Заданий нет, но это пока их нет...</div>';
 }
 async function addTask() {
   const subject = document.getElementById('t-subj').value, description = document.getElementById('t-desc').value.trim(), deadline = document.getElementById('t-date').value || null, is_urgent = document.getElementById('t-urg').checked;
@@ -1161,7 +1197,125 @@ function swTab(id, title, btn) { document.querySelectorAll('.sec').forEach(x=>x.
 function swAdmin(id, btn) { document.querySelectorAll('.a-pan').forEach(x=>x.classList.remove('active')); document.getElementById('ap-'+id).classList.add('active'); document.querySelectorAll('.a-tab').forEach(x=>x.classList.remove('active')); btn.classList.add('active'); }
 async function delRow(tbl, id, cb) { if (canManage() && confirm('Удалить?')) { await sb.from(tbl).delete().eq('id', id); cb(); } }
 function esc(s) { return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-function escAttr(s) { return String(s||'').replace(/['"\\]/g, ''); }
+function escAttr(s) { return String(s||'').replace(/['"\\]/g, ''); }function toggleSuggestBox() {
+  const b = document.getElementById('suggest-grade-box');
+  b.style.display = b.style.display === 'none' ? 'block' : 'none';
+}
+
+async function loadGradeRequests() {
+  const { data } = await sb.from('grade_requests').select('*').order('created_at', { ascending: false });
+  allGradeReqs = data || [];
+  renderGradeRequests();
+}
+
+async function submitGradeRequest() {
+  if (!currentUser) return;
+  const student_name = currentUser.student_name;
+  if (!student_name || student_name === 'Администратор') {
+    return alert('Администратор может выставлять оценки напрямую через Панель управления');
+  }
+  const subject = document.getElementById('sug-subj').value;
+  const grade = document.getElementById('sug-val').value;
+  const comment = document.getElementById('sug-comm').value.trim();
+
+  const { error } = await sb.from('grade_requests').insert([{
+    student_name,
+    subject,
+    grade,
+    comment,
+    submitted_by: Number(currentUser.tg_id),
+    status: 'pending'
+  }]);
+
+  if (error) return alert('Ошибка: ' + error.message);
+  document.getElementById('sug-comm').value = '';
+  document.getElementById('suggest-grade-box').style.display = 'none';
+  await loadGradeRequests();
+  alert('Оценка отправлена на проверку администратору!');
+}
+
+function renderGradeRequests() {
+  // 1. Отображаем студенту его активные/отклонённые заявки во вкладке "Оценки"
+  const myBox = document.getElementById('my-grade-reqs');
+  if (myBox && currentUser) {
+    const mine = allGradeReqs.filter(r => r.student_name === currentUser.student_name && r.status !== 'approved');
+    myBox.innerHTML = mine.map(r => {
+      const isPending = r.status === 'pending';
+      const tag = isPending
+        ? '<span class="sc sc-md" style="font-size:11px;">На проверке</span>'
+        : '<span class="sc sc-lo" style="font-size:11px;">Отклонено</span>';
+      return `
+        <div class="card" style="padding:10px 12px;border-style:dashed;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <div style="font-size:12px;font-weight:700;">${esc(r.subject)} — <b>${esc(r.grade)}</b></div>
+              ${r.comment ? `<div style="font-size:11px;color:var(--sub);margin-top:2px;">${esc(r.comment)}</div>` : ''}
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${tag}
+              <button class="btn-ic del" onclick="delGradeReq(${r.id})"><i data-lucide="x" style="width:14px;height:14px;"></i></button>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // 2. Отображаем администратору/старосте список заявок на одобрение
+  const admBox = document.getElementById('admin-grade-reqs');
+  const badge = document.getElementById('pending-reqs-badge');
+  if (!admBox) return;
+
+  const pending = allGradeReqs.filter(r => r.status === 'pending');
+  if (badge) badge.textContent = pending.length;
+
+  admBox.innerHTML = pending.length ? pending.map(r => `
+    <div class="r-item" style="flex-direction:column;align-items:stretch;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <div>
+          <div style="font-weight:700;font-size:13px;">${esc(r.student_name)}</div>
+          <div style="font-size:12px;color:var(--sub);">${esc(r.subject)}</div>
+          ${r.comment ? `<div style="font-size:11px;color:#93C5FD;margin-top:2px;">«${esc(r.comment)}»</div>` : ''}
+        </div>
+        <span class="sc sc-md">${esc(r.grade)}</span>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <button class="btn" style="flex:1;padding:6px;font-size:12px;background:rgba(16,185,129,0.22);border-color:rgba(52,211,153,0.4);color:#6EE7B7;" onclick="approveGradeReq(${r.id})">Одобрить</button>
+        <button class="btn" style="flex:1;padding:6px;font-size:12px;background:rgba(244,63,94,0.18);border-color:rgba(244,63,94,0.35);color:#FDA4AF;" onclick="rejectGradeReq(${r.id})">Отклонить</button>
+      </div>
+    </div>
+  `).join('') : '<div style="font-size:12px;color:var(--sub);">Новых заявок нет</div>';
+  lucide.createIcons();
+}
+
+async function approveGradeReq(id) {
+  if (!canManage()) return;
+  const req = allGradeReqs.find(r => r.id === id);
+  if (!req) return;
+
+  const { error } = await sb.from('grades').insert([{
+    student_name: req.student_name,
+    subject: req.subject,
+    grade: req.grade,
+    comment: req.comment
+  }]);
+  if (error) return alert('Ошибка при сохранении оценки: ' + error.message);
+
+  await sb.from('grade_requests').update({ status: 'approved' }).eq('id', id);
+  await Promise.all([loadGrades(), loadGradeRequests()]);
+  renderProfile();
+}
+
+async function rejectGradeReq(id) {
+  if (!canManage()) return;
+  await sb.from('grade_requests').update({ status: 'rejected' }).eq('id', id);
+  await loadGradeRequests();
+}
+
+async function delGradeReq(id) {
+  await sb.from('grade_requests').delete().eq('id', id);
+  await loadGradeRequests();
+}
+
 
 initApp();
 </script>
