@@ -13,247 +13,17 @@
 document.write('<link rel="stylesheet" href="' + atob('aHR0cHM6Ly9mb250cy5nb29nbGVhcGlzLmNvbS9jc3MyP2ZhbWlseT1QbHVzK0pha2FydGErU2Fuczp3Z2h0QDYwMDs3MDA7ODAwJmZhbWlseT1JbnRlcjp3Z2h0QDQwMDs1MDA7NjAwOzcwMCZkaXNwbGF5PXN3YXA=') + '">');
 </script>
 <style>
-/* Фикс ширины кастомного селекта внутри списка пользователей */
-#users-roles-list .g-sel-wrap {
-  width: 135px !important;
-  min-width: 135px !important;
-  flex-shrink: 0;
-}
-
-#users-roles-list .r-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-/* Фикс ширины селекта роли во вкладке "Права" */
-#users-roles-list select,
-#users-roles-list .custom-select,
-#users-roles-list .glass-select {
-  width: 150px !important;
-  min-width: 140px;
-  max-width: 160px;
-  flex-shrink: 0;
-}
-
-#users-roles-list > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
-
-/* Кастомный стеклянный выпадающий список с поиском */
-.g-sel-wrap {
-  position: relative;
-  width: 100%;
-  min-width: 0;
-}
-
-.g-sel-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 11px 14px;
-  border-radius: 13px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.09) 0%, rgba(15, 23, 42, 0.72) 100%);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-  color: #F8FAFC;
-  font-size: 13.5px;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
-}
-
-.g-sel-btn:hover { border-color: rgba(96, 165, 250, 0.45); }
-.g-sel-btn.open {
-  border-color: #3B82F6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
-}
-
-.g-sel-txt {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  flex: 1;
-}
-
-.g-sel-arr {
-  width: 16px;
-  height: 16px;
-  color: #93C5FD;
-  flex-shrink: 0;
-  transition: transform 0.22s ease;
-}
-.g-sel-btn.open .g-sel-arr { transform: rotate(180deg); }
-
-.g-sel-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  z-index: 90;
-  display: none;
-  flex-direction: column;
-  background: linear-gradient(160deg, rgba(22, 33, 58, 0.94) 0%, rgba(10, 15, 28, 0.97) 100%);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 15px;
-  padding: 8px;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  animation: glassReveal 0.18s ease-out;
-}
-.g-sel-menu.open { display: flex; }
-
-.g-sel-search {
-  width: 100%;
-  padding: 8px 10px 8px 32px;
-  margin-bottom: 6px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background-color: rgba(15, 23, 42, 0.8);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: 10px center;
-  color: #F8FAFC;
-  font-size: 13px;
-}
-
-.g-sel-list {
-  max-height: 210px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.g-sel-list::-webkit-scrollbar { width: 4px; }
-.g-sel-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
-
-.g-sel-opt {
-  padding: 9px 10px;
-  border-radius: 9px;
-  font-size: 13px;
-  color: #E2E8F0;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-.g-sel-opt:hover { background: rgba(255, 255, 255, 0.08); }
-.g-sel-opt.active {
-  background: rgba(59, 130, 246, 0.26);
-  color: #93C5FD;
-  font-weight: 700;
-}
-.g-sel-empty {
-  padding: 12px;
-  text-align: center;
-  font-size: 12px;
-  color: var(--sub);
-}
-
-/* Кастомный стеклянный дизайн для всех выпадающих списков */
-select {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  background-color: rgba(15, 23, 42, 0.72);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2393C5FD' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"),
-    linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
-  background-repeat: no-repeat, no-repeat;
-  background-position: right 12px center, 0 0;
-  background-size: 16px 16px, 100% 100%;
-  padding: 11px 38px 11px 14px;
-  border-radius: 13px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  color: #F8FAFC;
-  font-weight: 600;
-  font-size: 13.5px;
-  cursor: pointer;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
-}
-
-select:hover {
-  border-color: rgba(96, 165, 250, 0.45);
-  background-color: rgba(30, 41, 59, 0.8);
-}
-
-select:focus {
-  border-color: #3B82F6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.28), 0 6px 20px rgba(0, 0, 0, 0.35);
-}
-
-select:active {
-  transform: scale(0.99);
-}
-
-select option {
-  background-color: #0B1120;
-  color: #F8FAFC;
-  padding: 10px;
-  font-weight: 500;
-}
-
-html, body {
-  max-width: 100%;
-  overflow-x: hidden;
-}
-
-select, input, textarea, .l-info, .r-item > div {
-  min-width: 0;
-  max-width: 100%;
-}
-
-select {
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-@media (max-width: 420px) {
-  header { padding: 10px 12px; }
-  .brand { gap: 8px; }
-  .brand h1 { font-size: 14px; }
-  .mark { font-size: 11px; padding: 5px 8px; }
-  .chip { font-size: 10px; padding: 4px 8px; }
-  .container { padding: 10px 10px 16px; }
-  .l-row { grid-template-columns: 62px 1fr 68px; }
-  .l-num { font-size: 14px; }
-  .l-hr { font-size: 9px; }
-  .l-info { padding: 8px 8px; }
-  .l-subj { font-size: 12px; word-break: break-word; }
-  .l-teach { font-size: 11px; }
-  .a-tabs { gap: 2px; padding: 3px; }
-  .a-tab { font-size: 8px; padding: 5px 1px; }
-  .stat-val { font-size: 19px; }
-  .stat-lbl { font-size: 10px; }
-  nav { left: 8px; right: 8px; bottom: 8px; padding: 6px 2px 8px; }
-  nav button { font-size: 9px; }
-  nav button.mid-btn .mid-ico { width: 42px; height: 42px; }
-}
-
 :root {
-  --bg: #070B14;
-  --card: rgba(255, 255, 255, 0.06);
-  --card-hi: rgba(255, 255, 255, 0.11);
-  --navy: #0B1120;
+  --bg: #090D16;
+  --surface: #111827;
+  --surface-hi: #1E293B;
   --blue: #3B82F6;
   --red: #F43F5E;
   --text: #F8FAFC;
   --sub: #94A3B8;
   --muted: #64748B;
-  --bdr: rgba(255, 255, 255, 0.12);
-  --em-bg: rgba(16, 185, 129, 0.16);
+  --bdr: rgba(255, 255, 255, 0.1);
   --em-tx: #34D399;
-  --em-bd: rgba(52, 211, 153, 0.35);
 }
 
 * {
@@ -264,62 +34,22 @@ select {
   -webkit-tap-highlight-color: transparent;
 }
 
-body {
-  background: radial-gradient(circle at 15% 10%, #172554 0%, #090D16 55%, #05080F 100%);
-  background-attachment: fixed;
-  color: var(--text);
-  padding-bottom: 94px;
+html, body {
+  max-width: 100%;
   overflow-x: hidden;
+  background-color: #090D16;
+  color: #F8FAFC;
+}
+
+body {
+  padding-bottom: 90px;
   min-height: 100vh;
 }
 
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  background-image:
-    linear-gradient(rgba(59, 130, 246, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(59, 130, 246, 0.04) 1px, transparent 1px),
-    radial-gradient(circle at 82% 22%, rgba(244, 63, 94, 0.22), transparent 42%),
-    radial-gradient(circle at 18% 78%, rgba(37, 99, 235, 0.25), transparent 45%);
-  background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%;
-  animation: bgPulse 14s ease-in-out infinite alternate;
-}
-
-body::after {
-  content: "";
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  width: 340px;
-  height: 340px;
-  transform: translate(-50%, -50%);
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.045;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: contain;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.1'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E");
-  animation: shieldFloat 9s ease-in-out infinite alternate;
-}
-
-@keyframes bgPulse {
-  0% { filter: hue-rotate(0deg) brightness(1); }
-  100% { filter: hue-rotate(12deg) brightness(1.08); }
-}
-
-@keyframes shieldFloat {
-  0% { transform: translate(-50%, -52%) scale(0.98); }
-  100% { transform: translate(-50%, -48%) scale(1.04); }
-}
-
 header {
-  background: rgba(11, 17, 32, 0.65);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  color: #fff;
+  background: rgba(9, 13, 22, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   padding: 12px 16px;
   position: sticky;
   top: 0;
@@ -327,25 +57,23 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  border-bottom: 1px solid var(--bdr);
 }
 
 .brand { display: flex; align-items: center; gap: 10px; }
 
 .mark {
-  background: linear-gradient(135deg, #F43F5E 0%, #BE123C 100%);
+  background: var(--red);
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-weight: 800;
   font-size: 12px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  letter-spacing: 0.6px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  letter-spacing: 0.4px;
   color: #fff;
-  box-shadow: 0 4px 14px rgba(244, 63, 94, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
-.brand h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; }
+.brand h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; color: #fff; }
 .brand p { font-size: 11px; color: var(--sub); }
 
 .chip {
@@ -354,77 +82,118 @@ header {
   gap: 5px;
   font-size: 11px;
   font-weight: 600;
-  padding: 5px 11px;
+  padding: 5px 10px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(10px);
-  color: #fff;
+  background: var(--surface);
+  border: 1px solid var(--bdr);
+  color: var(--text);
 }
 
 .chip.staff {
-  background: rgba(244, 63, 94, 0.22);
-  border-color: rgba(244, 63, 94, 0.48);
-  color: #FECDD3;
-  box-shadow: 0 0 16px rgba(244, 63, 94, 0.25);
+  background: rgba(244, 63, 94, 0.16);
+  border-color: rgba(244, 63, 94, 0.4);
+  color: #FDA4AF;
 }
 
-.container { max-width: 660px; margin: 0 auto; padding: 14px; }
+.container { max-width: 640px; margin: 0 auto; padding: 14px; }
 
 .sec { display: none; }
-.sec.active {
-  display: block;
-  animation: glassReveal 0.38s cubic-bezier(0.16, 1, 0.3, 1);
-}
+.sec.active { display: block; animation: fadeIn 0.2s ease-out; }
 
-@keyframes glassReveal {
-  from { opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(4px); }
-  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .card {
   position: relative;
   overflow: visible;
   z-index: 1;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.03) 100%);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border-radius: 16px;
+  background: var(--surface);
+  border-radius: 14px;
   padding: 14px;
   margin-bottom: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease;
+  border: 1px solid var(--bdr);
 }
 
-.card:focus-within {
-  z-index: 50;
-}
-
-.card:active { transform: scale(0.985); border-color: rgba(255, 255, 255, 0.25); }
-
+.card:focus-within { z-index: 50; }
 .row { display: flex; gap: 8px; margin-bottom: 12px; }
 
 select, input, textarea {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: rgba(15, 23, 42, 0.65);
-  backdrop-filter: blur(12px);
-  color: var(--text);
-  font-size: 14px;
+  border-radius: 11px;
+  border: 1px solid var(--bdr);
+  background: #0B101B;
+  color: #F8FAFC;
+  font-size: 13.5px;
   outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-select:focus, input:focus, textarea:focus {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
-}
-
-select option { background: #0F172A; color: #F8FAFC; }
+select:focus, input:focus, textarea:focus { border-color: var(--blue); }
+select option { background: #0B101B; color: #F8FAFC; }
 textarea { min-height: 70px; resize: vertical; }
+
+.g-sel-wrap { position: relative; width: 100%; min-width: 0; }
+
+.g-sel-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--bdr);
+  background: #0B101B;
+  color: #F8FAFC;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.g-sel-btn.open { border-color: var(--blue); }
+.g-sel-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; color: #F8FAFC; }
+.g-sel-arr { width: 15px; height: 15px; color: var(--sub); flex-shrink: 0; transition: transform 0.18s; }
+.g-sel-btn.open .g-sel-arr { transform: rotate(180deg); color: var(--blue); }
+
+.g-sel-menu {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  right: 0;
+  z-index: 90;
+  display: none;
+  flex-direction: column;
+  background: #151E30;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+}
+.g-sel-menu.open { display: flex; }
+
+.g-sel-search {
+  width: 100%;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--bdr);
+  background: #0B101B;
+  color: #F8FAFC;
+  font-size: 13px;
+}
+
+.g-sel-list { max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.g-sel-opt { padding: 8px 10px; border-radius: 8px; font-size: 13px; color: #E2E8F0; cursor: pointer; }
+.g-sel-opt:hover { background: rgba(255, 255, 255, 0.07); }
+.g-sel-opt.active { background: rgba(59, 130, 246, 0.25); color: #93C5FD; font-weight: 700; }
+.g-sel-empty { padding: 10px; text-align: center; font-size: 12px; color: var(--sub); }
+
+#users-roles-list .g-sel-wrap { width: 135px !important; min-width: 135px !important; flex-shrink: 0; }
 
 .btn {
   display: inline-flex;
@@ -432,294 +201,73 @@ textarea { min-height: 70px; resize: vertical; }
   justify-content: center;
   gap: 6px;
   padding: 10px 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 11px;
+  border: 1px solid transparent;
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.2s ease, opacity 0.2s;
 }
-
-.btn:active { transform: scale(0.95); }
-
-.btn-red {
-  width: 100%;
-  background: linear-gradient(135deg, #F43F5E 0%, #E11D48 100%);
-  color: #fff;
-  box-shadow: 0 6px 20px rgba(244, 63, 94, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-}
-
-.btn-navy {
-  background: rgba(59, 130, 246, 0.25);
-  border-color: rgba(59, 130, 246, 0.45);
-  color: #DBEAFE;
-  backdrop-filter: blur(10px);
-}
-
-.btn-sq {
-  width: 42px;
-  height: 42px;
-  padding: 0;
-  flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: var(--text);
-  backdrop-filter: blur(12px);
-}
-
-.btn-ic { background: transparent; border: none; padding: 5px; border-radius: 8px; cursor: pointer; display: inline-flex; }
+.btn:active { transform: scale(0.97); }
+.btn-red { width: 100%; background: var(--red); color: #fff; }
+.btn-navy { background: rgba(59, 130, 246, 0.18); border-color: rgba(59, 130, 246, 0.35); color: #93C5FD; }
+.btn-sq { width: 40px; height: 40px; padding: 0; flex-shrink: 0; background: var(--surface); border-color: var(--bdr); color: var(--text); }
+.btn-ic { background: transparent; border: none; padding: 5px; border-radius: 7px; cursor: pointer; display: inline-flex; }
 .btn-ic.edit { color: #60A5FA; }
 .btn-ic.del { color: #FB7185; }
-.btn-del { background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.3); color: #FDA4AF; padding: 4px 10px; font-size: 12px; }
+.btn-del { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.3); color: #FDA4AF; padding: 4px 10px; font-size: 12px; }
 
-.day-box {
-  background: rgba(255, 255, 255, 0.055);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  overflow: hidden;
-  margin-bottom: 12px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-}
-
-.day-hd {
-  background: linear-gradient(90deg, rgba(16, 185, 129, 0.24) 0%, rgba(6, 95, 70, 0.18) 100%);
-  color: #6EE7B7;
-  border-bottom: 1px solid rgba(52, 211, 153, 0.28);
-  padding: 9px 14px;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 12px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  display: flex;
-  justify-content: space-between;
-}
-
-.l-row {
-  display: grid;
-  grid-template-columns: 74px 1fr 82px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  transition: background 0.2s;
-}
+.day-box { background: var(--surface); border-radius: 14px; border: 1px solid var(--bdr); overflow: hidden; margin-bottom: 12px; }
+.day-hd { background: rgba(16, 185, 129, 0.14); color: #6EE7B7; border-bottom: 1px solid var(--bdr); padding: 9px 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 800; text-transform: uppercase; display: flex; justify-content: space-between; }
+.l-row { display: grid; grid-template-columns: 72px 1fr 80px; border-bottom: 1px solid var(--bdr); }
 .l-row:last-child { border-bottom: none; }
-.l-row:hover { background: rgba(255, 255, 255, 0.04); }
-
-.l-time {
-  background: rgba(15, 23, 42, 0.42);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 8px 4px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
+.l-time { background: rgba(0, 0, 0, 0.22); border-right: 1px solid var(--bdr); padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .l-num { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 15px; color: #fff; }
 .l-hr { font-size: 10px; font-weight: 600; color: var(--sub); margin-top: 2px; }
-.l-info { padding: 9px 10px; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
-.l-subj { font-size: 13px; font-weight: 600; line-height: 1.3; color: #F8FAFC; }
-.l-teach { font-size: 12px; color: var(--sub); display: flex; align-items: center; gap: 4px; }
+.l-info { padding: 9px 10px; display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; }
+.l-subj { font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--text); }
+.l-teach { font-size: 12px; color: var(--sub); }
+.l-room { border-left: 1px solid var(--bdr); padding: 6px 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 4px; color: #CBD5E1; }
+.onl-btn { display: inline-flex; align-items: center; justify-content: center; background: var(--blue); color: #fff; text-decoration: none; font-size: 11px; font-weight: 700; padding: 5px 7px; border-radius: 7px; width: 100%; }
 
-.l-room {
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 6px 5px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 4px;
-  color: #CBD5E1;
-}
-
-.onl-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
-  color: #fff;
-  text-decoration: none;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 5px 7px;
-  border-radius: 8px;
-  width: 100%;
-  box-shadow: 0 0 14px rgba(37, 99, 235, 0.55);
-  animation: pulseGlow 2.4s infinite;
-}
-
-@keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 10px rgba(37, 99, 235, 0.45); }
-  50% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.85); }
-}
-
-.sc {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-weight: 800;
-  font-size: 13px;
-  padding: 4px 10px;
-  border-radius: 9px;
-  white-space: nowrap;
-  backdrop-filter: blur(8px);
-}
-.sc-hi { background: rgba(16, 185, 129, 0.2); color: #6EE7B7; border: 1px solid rgba(52, 211, 153, 0.35); }
-.sc-md { background: rgba(245, 158, 11, 0.2); color: #FCD34D; border: 1px solid rgba(251, 191, 36, 0.35); }
-.sc-lo { background: rgba(244, 63, 94, 0.2); color: #FDA4AF; border: 1px solid rgba(251, 113, 133, 0.35); }
-
-.role-tag { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 7px; background: rgba(59, 130, 246, 0.22); color: #93C5FD; border: 1px solid rgba(96, 165, 250, 0.35); }
-.urg-tag { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 7px; background: rgba(244, 63, 94, 0.25); color: #FDA4AF; border: 1px solid rgba(244, 63, 94, 0.45); }
-.lock-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #6EE7B7; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(52, 211, 153, 0.35); padding: 4px 8px; border-radius: 8px; }
+.sc { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 13px; padding: 3px 9px; border-radius: 8px; white-space: nowrap; }
+.sc-hi { background: rgba(16, 185, 129, 0.18); color: #6EE7B7; }
+.sc-md { background: rgba(245, 158, 11, 0.18); color: #FCD34D; }
+.sc-lo { background: rgba(244, 63, 94, 0.18); color: #FDA4AF; }
+.role-tag { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: rgba(59, 130, 246, 0.18); color: #93C5FD; }
+.urg-tag { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: rgba(244, 63, 94, 0.2); color: #FDA4AF; }
+.lock-badge { font-size: 11px; font-weight: 700; color: #6EE7B7; background: rgba(16, 185, 129, 0.16); padding: 4px 8px; border-radius: 7px; }
 
 .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-.stat-box {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 15px;
-  padding: 12px;
-  text-align: center;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
-}
-.stat-val { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; font-weight: 800; color: #fff; }
+.stat-box { background: var(--surface); border: 1px solid var(--bdr); border-radius: 13px; padding: 12px; text-align: center; }
+.stat-val { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 21px; font-weight: 800; color: #fff; }
 .stat-lbl { font-size: 11px; color: var(--sub); margin-top: 2px; font-weight: 600; }
 
-.a-tabs {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 3px;
-  background: rgba(15, 23, 42, 0.65);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 4px;
-  border-radius: 14px;
-  margin-bottom: 12px;
-}
-.a-tab {
-  border: none;
-  background: transparent;
-  padding: 6px 1px;
-  border-radius: 10px;
-  font-size: 9px;
-  font-weight: 700;
-  color: var(--sub);
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  transition: all 0.2s;
-}
-.a-tab.active {
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-}
+.a-tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; background: var(--surface); border: 1px solid var(--bdr); padding: 4px; border-radius: 12px; margin-bottom: 12px; }
+.a-tab { border: none; background: transparent; padding: 6px 1px; border-radius: 8px; font-size: 9px; font-weight: 700; color: var(--sub); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.a-tab.active { background: var(--surface-hi); color: #fff; }
 .a-pan { display: none; }
-.a-pan.active { display: block; animation: glassReveal 0.28s ease-out; }
+.a-pan.active { display: block; }
 
-.r-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 9px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 13px;
-  gap: 8px;
-}
+.r-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--bdr); font-size: 13px; gap: 8px; }
 .r-item:last-child { border-bottom: none; }
 
-nav {
-  position: fixed;
-  bottom: 10px;
-  left: 12px;
-  right: 12px;
-  max-width: 636px;
-  margin: 0 auto;
-  background: rgba(15, 23, 42, 0.72);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 22px;
-  display: flex;
-  align-items: flex-end;
-  padding: 7px 4px 9px;
-  z-index: 30;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-nav button {
-  background: none;
-  border: none;
-  color: var(--sub);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  font-size: 10px;
-  font-weight: 700;
-  cursor: pointer;
-  flex: 1;
-  transition: color 0.2s, transform 0.15s;
-}
-nav button:active { transform: scale(0.92); }
-nav button.active { color: #FB7185; }
-nav button.mid-btn { position: relative; top: -12px; }
-nav button.mid-btn .mid-ico {
-  width: 46px;
-  height: 46px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
-}
-nav button.mid-btn.active .mid-ico {
-  background: linear-gradient(135deg, #F43F5E 0%, #BE123C 100%);
-  box-shadow: 0 8px 22px rgba(244, 63, 94, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-  transform: scale(1.06);
-}
+nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(17, 24, 39, 0.96); border-top: 1px solid var(--bdr); display: flex; align-items: flex-end; padding: 7px 6px 10px; z-index: 30; }
+nav button { background: none; border: none; color: var(--sub); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: 700; cursor: pointer; flex: 1; }
+nav button.active { color: var(--red); }
+nav button.mid-btn { position: relative; top: -10px; }
+nav button.mid-btn .mid-ico { width: 44px; height: 44px; border-radius: 14px; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35); }
+nav button.mid-btn.active .mid-ico { background: var(--red); box-shadow: 0 4px 12px rgba(244, 63, 94, 0.35); }
 
-.empty {
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(12px);
-  border: 1px dashed rgba(255, 255, 255, 0.18);
-  border-radius: 16px;
-  padding: 24px 14px;
-  text-align: center;
-  color: var(--sub);
-  font-size: 13px;
-}
+.empty { background: var(--surface); border: 1px dashed var(--bdr); border-radius: 14px; padding: 24px 14px; text-align: center; color: var(--sub); font-size: 13px; }
+.modal-bg { position: fixed; inset: 0; background: rgba(5, 8, 15, 0.85); z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px; }
+.modal-bg.open { display: flex; }
+.modal-box { background: var(--surface); border: 1px solid var(--bdr); border-radius: 16px; padding: 20px; max-width: 390px; width: 100%; }
 
-.modal-bg {
-  position: fixed;
-  inset: 0;
-  background: rgba(5, 8, 15, 0.82);
-  backdrop-filter: blur(12px);
-  z-index: 100;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-.modal-bg.open { display: flex; animation: glassReveal 0.25s ease-out; }
-.modal-box {
-  background: linear-gradient(145deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.92) 100%);
-  backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 20px;
-  padding: 20px;
-  max-width: 400px;
-  width: 100%;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+@media (max-width: 420px) {
+  .l-row { grid-template-columns: 60px 1fr 66px; }
+  .l-subj { font-size: 12px; word-break: break-word; }
+  .a-tab { font-size: 8px; }
 }
 </style>
 </head><body>
@@ -755,12 +303,21 @@ nav button.mid-btn.active .mid-ico {
     </div>
   </div>
 </div>
-
 <header>
-  <div class="brand"><div class="mark">ПД-925.4</div><div><h1 id="hd-title">Расписание</h1><p>спокойно</p></div></div>
+  <div class="brand">
+    <div class="mark" id="group-badge">ПД-925.4</div>
+    <select id="group-switcher" onchange="switchGroup(this.value)" style="display:none;width:auto;padding:5px 8px;background:var(--red);color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:12px;border:none;border-radius:8px;">
+      <option value="ПД-925/1">ПД-925.1</option>
+      <option value="ПД-925/4">ПД-925.4</option>
+      <option value="ПК-925">ПК-925</option>
+    </select>
+    <div>
+      <h1 id="hd-title">Расписание</h1>
+      <p id="hd-sub">ПД-925/4</p>
+    </div>
+  </div>
   <div class="chip" id="role-chip"><i data-lucide="user" style="width:12px;height:12px;"></i><span id="role-lbl">Проверка...</span></div>
 </header>
-
 <div class="container">
   <div id="sec-schedule" class="sec active">
     <div class="row">
@@ -965,14 +522,27 @@ nav button.mid-btn.active .mid-ico {
 </nav>
 <script>
 const P_URL = 'https:' + '//';
+const GROUPS_ORDER = ['ПД-925/1', 'ПД-925/4', 'ПК-925'];
+const SHARED_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT9N2rOd1gHhekya0Tx3Vux_bmrET59GhkSQPj_9nUyWnvAgkQdYznup8wPi-r1qpTm-1HfJzdoJ6WP/pub?gid=0&single=true&output=csv';
+
+const GROUP_SHEETS = {
+  'ПД-925/1': SHARED_SHEET_URL,
+  'ПД-925/4': SHARED_SHEET_URL,
+  'ПК-925': SHARED_SHEET_URL
+};
+
+
+let currentGroup = localStorage.getItem('ngok_active_group') || 'ПД-925/4';
+if (!GROUPS_ORDER.includes(currentGroup)) currentGroup = 'ПД-925/4';
+
 const CONFIG = {
-   SUPABASE_URL: atob('aHR0cHM6Ly96cGRjdGx4Y3p5dGRzcGt0b2J4aS5zdXBhYmFzZS5jbw=='),
+  SUPABASE_URL: atob('aHR0cHM6Ly96cGRjdGx4Y3p5dGRzcGt0b2J4aS5zdXBhYmFzZS5jbw=='),
   SUPABASE_ANON_KEY: 'sb_publishable_R4xWo-ck8DsMGkgaxsNxDw_ksGRAfWC',
-  GOOGLE_SHEET_CSV_URL: atob('aHR0cHM6Ly9kb2NzLmdvb2dsZS5jb20vc3ByZWFkc2hlZXRzL2QvZS8yUEFDWC0xdlQ5TjJyT2QxZ0hoZWt5YTBUeDNWdXhfYm1yRVQ1OUdoa1NRUGpfOW5VeVdudkFnZ1FkWXpudXA4d1BpLXIxcXBUbS0xSGZKemRvSjZXUC9wdWI/Z2lkPTE1MDkxNjQ5MDEmc2luZ2xlPXRydWUmb3V0cHV0PWNzdg=='),
   PROTECTED_ADMIN_IDS: ['6245261079'],
   LAPTOP_WHITELIST_PIN: '6245',
   WHITELIST_TOKEN: 'ngok_laptop_wl_6245261079_verified'
 };
+
 const DEFAULT_STUDENTS = [
   "Абдикенов Абдулазиз Маралбекович","Абдиллаев Тилек Кайратбекович","Авдеева Анастасия Дмитриевна",
   "Баранова Анжела Евгеньевна","Будаева Дарима Жаргаловна","Васильева Алифтина Геннадьевна",
@@ -1002,7 +572,7 @@ const SUBJECTS = [
 
 const PAIR_TIMES = {'1':'08.30-10.00','2':'10.00-11.30','3':'11.50-13.20','4':'13.30-15.00','5':'15.20-16.50','6':'17.00-18.30','7':'18.40-20.10'};
 const WEEK_DAYS = {'1':'Понедельник','2':'Вторник','3':'Среда','4':'Четверг','5':'Пятница','6':'Суббота','7':'Воскресенье'};
-const ROLE_NAMES = { starosta:'Староста', deputy:'Зам. старосты', admin:'Администратор', student:'Студент' };
+const ROLE_NAMES = { starosta:'Староста', deputy:'Зам. старосты', curator:'Куратор', admin:'Администратор', student:'Студент' };
 
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
@@ -1012,7 +582,29 @@ let currentUser = null, rosterList = [], allUsers = [], scheduleData = [], allGr
 
 function isProtectedAdmin(id) { return CONFIG.PROTECTED_ADMIN_IDS.includes(String(id)); }
 function isLaptopWhitelisted() { return localStorage.getItem('ngok_laptop_wl') === CONFIG.WHITELIST_TOKEN; }
-function canManage() { return currentUser && ['starosta','deputy','admin'].includes(currentUser.role); }
+function canSwitchGroups() { return currentUser && (isProtectedAdmin(currentUser.tg_id) || ['admin', 'curator'].includes(currentUser.role)); }
+function canManage() { return currentUser && ['starosta', 'deputy', 'curator', 'admin'].includes(currentUser.role); }
+
+function syncGroupHeaderUI() {
+  const badge = document.getElementById('group-badge');
+  const sw = document.getElementById('group-switcher');
+  const sub = document.getElementById('hd-sub');
+  const shortName = currentGroup.replace('/', '.');
+
+  if (sub) sub.textContent = currentGroup;
+  if (badge) badge.textContent = shortName;
+
+  if (canSwitchGroups()) {
+    if (badge) badge.style.display = 'none';
+    if (sw) {
+      sw.style.display = 'inline-block';
+      sw.value = currentGroup;
+    }
+  } else {
+    if (sw) sw.style.display = 'none';
+    if (badge) badge.style.display = 'block';
+  }
+}
 
 function unlockLaptopDevice() {
   if (document.getElementById('laptop-pin-input').value.trim() !== CONFIG.LAPTOP_WHITELIST_PIN) return alert('Неверный PIN');
@@ -1050,12 +642,13 @@ async function initApp() {
   fillSelect('g-subj', SUBJECTS); fillSelect('f-g-subj', SUBJECTS, true);
   fillSelect('t-subj', SUBJECTS); fillSelect('att-subj', SUBJECTS); fillSelect('sug-subj', SUBJECTS);
 
-
-  await loadRoster();
   await initAuth(tgUser);
+  await loadRoster();
 
   loadSchedule(false);
-    await Promise.all([loadGrades(), loadAttendance(), loadTasks(), loadNews(), loadGradeRequests()]);
+  await Promise.all([loadGrades(), loadAttendance(), loadTasks(), loadNews(), loadGradeRequests()]);
+  renderGrades();
+  renderProfile();
 }
 
 async function initAuth(tgUser) {
@@ -1066,19 +659,22 @@ async function initAuth(tgUser) {
 
   if (isProtectedAdmin(tgId)) {
     if (!found) {
-      const { data } = await sb.from('group_users').upsert([{ tg_id: tgId, student_name: 'Администратор', username, role: 'admin' }]).select().single();
-      found = data || { tg_id: tgId, student_name: 'Администратор', role: 'admin' };
+      const { data } = await sb.from('group_users').upsert([{ tg_id: tgId, student_name: 'Администратор', username, role: 'admin', group_name: currentGroup }]).select().single();
+      found = data || { tg_id: tgId, student_name: 'Администратор', role: 'admin', group_name: currentGroup };
     } else if (found.role !== 'admin') {
       await sb.from('group_users').update({ role: 'admin' }).eq('tg_id', tgId);
       found.role = 'admin';
     }
   }
 
-  if (found) applyUserSession(found);
-  else {
-    const taken = new Set(allUsers.map(u => u.student_name));
-    const free = rosterList.filter(s => !taken.has(s));
-    fillSelect('reg-student-select', free.length ? free : rosterList);
+  if (found) {
+    applyUserSession(found);
+  } else {
+    const { data: rData } = await sb.from('group_roster').select('*').eq('group_name', currentGroup).order('full_name', { ascending: true });
+    const list = (rData && rData.length) ? rData.map(r => r.full_name) : (currentGroup === 'ПД-925/4' ? DEFAULT_STUDENTS : []);
+    const taken = new Set(allUsers.filter(u => (u.group_name || 'ПД-925/4') === currentGroup).map(u => u.student_name));
+    const free = list.filter(s => !taken.has(s));
+    fillSelect('reg-student-select', free.length ? free : list);
     document.getElementById('reg-modal').classList.add('open');
   }
 }
@@ -1087,15 +683,22 @@ async function registerUser() {
   const tgUser = tg?.initDataUnsafe?.user;
   if (!tgUser) return;
   const student_name = document.getElementById('reg-student-select').value;
-  const { data, error } = await sb.from('group_users').insert([{ tg_id: Number(tgUser.id), student_name, username: tgUser.username || '', role: 'student' }]).select().single();
+  const { data, error } = await sb.from('group_users').insert([{ tg_id: Number(tgUser.id), student_name, username: tgUser.username || '', role: 'student', group_name: currentGroup }]).select().single();
   if (error) return alert('Ошибка: ' + error.message);
   document.getElementById('reg-modal').classList.remove('open');
   localStorage.setItem('ngok_selected_student', student_name);
   applyUserSession(data);
+  await loadRoster();
+  renderGrades(); renderProfile();
 }
 
 function applyUserSession(user) {
   currentUser = user;
+  if (!canSwitchGroups() && user.group_name && GROUPS_ORDER.includes(user.group_name)) {
+    currentGroup = user.group_name;
+    localStorage.setItem('ngok_active_group', currentGroup);
+  }
+  syncGroupHeaderUI();
   document.getElementById('role-lbl').textContent = ROLE_NAMES[user.role] || 'Студент';
   if (canManage()) {
     document.getElementById('role-chip').classList.add('staff');
@@ -1112,7 +715,7 @@ function applyUserSession(user) {
   if (target && [...document.getElementById('prof-stud-select').options].some(o => o.value === target)) {
     document.getElementById('prof-stud-select').value = target;
   }
-    renderGrades(); renderProfile();
+  renderGrades(); renderProfile();
   const sugLbl = document.getElementById('sug-stud-label');
   if (sugLbl) sugLbl.textContent = user.student_name;
   renderGradeRequests();
@@ -1190,7 +793,7 @@ function renderProfile() {
   lucide.createIcons();
 }
 async function loadGrades() {
-  const { data } = await sb.from('grades').select('*').order('created_at', { ascending: false });
+  const { data } = await sb.from('grades').select('*').eq('group_name', currentGroup).order('created_at', { ascending: false });
   allGrades = data || [];
   renderGrades();
 }
@@ -1233,13 +836,13 @@ async function addGrade() {
   const subject = document.getElementById('g-subj').value;
   const grade = document.getElementById('g-val').value;
   const comment = document.getElementById('g-comm').value.trim();
-  const { error } = await sb.from('grades').insert([{ student_name, subject, grade, comment }]);
+  const { error } = await sb.from('grades').insert([{ student_name, subject, grade, comment, group_name: currentGroup }]);
   if (!error) { document.getElementById('g-comm').value = ''; await loadGrades(); renderProfile(); alert('Оценка сохранена'); }
   else alert(error.message);
 }
 
 async function loadAttendance() {
-  const { data } = await sb.from('attendance').select('*').order('date', { ascending: false });
+  const { data } = await sb.from('attendance').select('*').eq('group_name', currentGroup).order('date', { ascending: false });
   allAttendance = data || [];
 }
 
@@ -1249,18 +852,24 @@ async function addAttendance() {
   const subject = document.getElementById('att-subj').value;
   const date = document.getElementById('att-date').value;
   const status = document.getElementById('att-status').value;
-  const { error } = await sb.from('attendance').insert([{ student_name, subject, date, status }]);
+  const { error } = await sb.from('attendance').insert([{ student_name, subject, date, status, group_name: currentGroup }]);
   if (!error) { await loadAttendance(); renderProfile(); alert('Отметка сохранена'); }
   else alert(error.message);
 }
 
 async function loadRoster() {
-  const { data } = await sb.from('group_roster').select('*').order('full_name', { ascending: true });
-  if (data && data.length > 0) { rosterList = data.map(r => r.full_name); renderRosterEditor(data); }
-  else {
-    const rows = DEFAULT_STUDENTS.map(full_name => ({ full_name }));
+  const { data } = await sb.from('group_roster').select('*').eq('group_name', currentGroup).order('full_name', { ascending: true });
+  if (data && data.length > 0) {
+    rosterList = data.map(r => r.full_name);
+    renderRosterEditor(data);
+  } else if (currentGroup === 'ПД-925/4') {
+    const rows = DEFAULT_STUDENTS.map(full_name => ({ full_name, group_name: 'ПД-925/4' }));
     const { data: ins } = await sb.from('group_roster').insert(rows).select();
-    rosterList = DEFAULT_STUDENTS; renderRosterEditor(ins || rows);
+    rosterList = DEFAULT_STUDENTS;
+    renderRosterEditor(ins || rows);
+  } else {
+    rosterList = [];
+    renderRosterEditor([]);
   }
   fillSelect('g-stud', rosterList); fillSelect('att-stud', rosterList);
   fillSelect('prof-stud-select', rosterList); fillSelect('f-g-stud', rosterList, true);
@@ -1268,11 +877,11 @@ async function loadRoster() {
 
 function renderRosterEditor(rows) {
   document.getElementById('roster-count').textContent = rows.length;
-  document.getElementById('roster-editor-list').innerHTML = rows.map((r, i) => `
+  document.getElementById('roster-editor-list').innerHTML = rows.length ? rows.map((r, i) => `
     <div class="r-item">
       <span><b style="color:var(--muted);margin-right:5px;">${i+1}.</b>${esc(r.full_name)}</span>
       ${r.id ? `<div style="display:flex;gap:2px;"><button class="btn-ic edit" onclick="openEditStudent(${r.id},'${escAttr(r.full_name)}')"><i data-lucide="pencil" style="width:14px;height:14px;"></i></button><button class="btn-ic del" onclick="removeStudentFromRoster(${r.id})"><i data-lucide="trash-2" style="width:14px;height:14px;"></i></button></div>` : ''}
-    </div>`).join('');
+    </div>`).join('') : '<div style="font-size:12px;color:var(--sub);">Список группы пока пуст. Добавьте студентов выше.</div>';
   lucide.createIcons();
 }
 
@@ -1285,15 +894,15 @@ async function saveEditedStudent() {
   const id = Number(document.getElementById('edit-stud-id').value), oldName = document.getElementById('edit-stud-old').value, newName = document.getElementById('edit-stud-new').value.trim();
   if (!newName || newName === oldName) return closeEditStudent();
   await sb.from('group_roster').update({ full_name: newName }).eq('id', id);
-  await sb.from('grades').update({ student_name: newName }).eq('student_name', oldName);
-  await sb.from('attendance').update({ student_name: newName }).eq('student_name', oldName);
-  await sb.from('group_users').update({ student_name: newName }).eq('student_name', oldName);
+  await sb.from('grades').update({ student_name: newName }).eq('student_name', oldName).eq('group_name', currentGroup);
+  await sb.from('attendance').update({ student_name: newName }).eq('student_name', oldName).eq('group_name', currentGroup);
+  await sb.from('group_users').update({ student_name: newName }).eq('student_name', oldName).eq('group_name', currentGroup);
   closeEditStudent(); await loadRoster(); await loadGrades(); await loadAttendance(); loadUsersList();
 }
 async function addStudentToRoster() {
   const inp = document.getElementById('new-stud-name'), name = inp.value.trim();
   if (!name) return;
-  await sb.from('group_roster').insert([{ full_name: name }]); inp.value = ''; await loadRoster();
+  await sb.from('group_roster').insert([{ full_name: name, group_name: currentGroup }]); inp.value = ''; await loadRoster();
 }
 async function removeStudentFromRoster(id) {
   if (confirm('Удалить?')) { await sb.from('group_roster').delete().eq('id', id); await loadRoster(); }
@@ -1303,19 +912,20 @@ function copyRoster() { navigator.clipboard.writeText(rosterList.map((s,i)=>`${i
 async function loadUsersList() {
   const { data } = await sb.from('group_users').select('*').order('student_name', { ascending: true });
   allUsers = data || [];
-  document.getElementById('users-roles-list').innerHTML = allUsers.map(u => `
+  const filteredUsers = allUsers.filter(u => isProtectedAdmin(u.tg_id) || ['admin', 'curator'].includes(u.role) || (u.group_name || 'ПД-925/4') === currentGroup);
+  document.getElementById('users-roles-list').innerHTML = filteredUsers.map(u => `
     <div class="r-item">
-      <div style="min-width:0;flex:1;"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;">${esc(u.student_name)}</div><div style="font-size:11px;color:var(--sub);">ID: ${u.tg_id}</div></div>
+      <div style="min-width:0;flex:1;"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;">${esc(u.student_name)}</div><div style="font-size:11px;color:var(--sub);">ID: ${u.tg_id} • ${esc(u.group_name || 'ПД-925/4')}</div></div>
       ${isProtectedAdmin(u.tg_id) ? `<span class="lock-badge">Администратор</span>` : `
-        <select style="width:110px;padding:5px;font-size:11px;" onchange="sb.from('group_users').update({role:this.value}).eq('tg_id',${u.tg_id})">
-          <option value="student" ${u.role==='student'?'selected':''}>Студент</option><option value="deputy" ${u.role==='deputy'?'selected':''}>Зам. старосты</option><option value="starosta" ${u.role==='starosta'?'selected':''}>Староста</option><option value="admin" ${u.role==='admin'?'selected':''}>Админ</option>
+        <select style="width:120px;padding:5px;font-size:11px;" onchange="sb.from('group_users').update({role:this.value}).eq('tg_id',${u.tg_id})">
+          <option value="student" ${u.role==='student'?'selected':''}>Студент</option><option value="deputy" ${u.role==='deputy'?'selected':''}>Зам. старосты</option><option value="starosta" ${u.role==='starosta'?'selected':''}>Староста</option><option value="curator" ${u.role==='curator'?'selected':''}>Куратор</option><option value="admin" ${u.role==='admin'?'selected':''}>Админ</option>
         </select>
         <button class="btn-ic del" onclick="if(confirm('Отвязать?'))sb.from('group_users').delete().eq('tg_id',${u.tg_id}).then(loadUsersList)"><i data-lucide="user-x" style="width:15px;height:15px;"></i></button>`}
     </div>`).join('');
   lucide.createIcons();
 }
 
-async function loadTasks() { const { data } = await sb.from('tasks').select('*').order('deadline', { ascending: true }); allTasks = data || []; renderTasks(); }
+async function loadTasks() { const { data } = await sb.from('tasks').select('*').eq('group_name', currentGroup).order('deadline', { ascending: true }); allTasks = data || []; renderTasks(); }
 function renderTasks() {
   const m = document.getElementById('f-t-mode').value, flt = m === 'urgent' ? allTasks.filter(t => t.is_urgent) : allTasks;
   document.getElementById('t-list').innerHTML = flt.length ? flt.map(t => `
@@ -1329,10 +939,16 @@ function renderTasks() {
 async function addTask() {
   const subject = document.getElementById('t-subj').value, description = document.getElementById('t-desc').value.trim(), deadline = document.getElementById('t-date').value || null, is_urgent = document.getElementById('t-urg').checked;
   if (!description) return alert('Введите задание');
-  await sb.from('tasks').insert([{ subject, description, deadline, is_urgent }]); document.getElementById('t-desc').value = ''; loadTasks(); alert('Добавлено');
+  await sb.from('tasks').insert([{ subject, description, deadline, is_urgent, group_name: currentGroup }]); document.getElementById('t-desc').value = ''; loadTasks(); alert('Добавлено');
 }
 
-async function loadNews() { const { data } = await sb.from('announcements').select('*').order('created_at', { ascending: false }); allNews = data || []; renderNews(); }
+
+async function loadNews() {
+  const { data } = await sb.from('announcements').select('*').eq('group_name', currentGroup).order('created_at', { ascending: false });
+  allNews = data || [];
+  renderNews();
+}
+
 function renderNews() {
   document.getElementById('n-list').innerHTML = allNews.length ? allNews.map(n => `
     <div class="card">
@@ -1342,12 +958,13 @@ function renderNews() {
       ${canManage()?`<div style="text-align:right;margin-top:6px;"><button class="btn btn-del" onclick="delRow('announcements',${n.id},loadNews)">Удалить</button></div>`:''}
     </div>`).join('') : '<div class="empty">Объявлений нет</div>';
 }
+
 async function addNews() {
   const title = document.getElementById('n-title').value.trim(), body = document.getElementById('n-body').value.trim();
   if (!title || !body) return alert('Заполните поля');
   const authorRole = ROLE_NAMES[currentUser?.role] || 'Староста';
-  await sb.from('announcements').insert([{ title, body, author_role: authorRole }]);
-  try { await sb.functions.invoke('broadcast-news', { body: { title, body, authorRole } }); } catch(e){}
+  await sb.from('announcements').insert([{ title, body, author_role: authorRole, group_name: currentGroup }]);
+  try { await sb.functions.invoke('broadcast-news', { body: { title, body, authorRole, group_name: currentGroup } }); } catch(e){}
   document.getElementById('n-title').value = ''; document.getElementById('n-body').value = ''; loadNews(); alert('Опубликовано');
 }
 
@@ -1357,40 +974,56 @@ function fmtDay(raw) {
   const num = parseInt(m[1],10), wd = ((num-1)%6)+1, wk = Math.floor((num-1)/6)+1;
   return wk > 1 ? `${WEEK_DAYS[String(wd)]} • ${wk} нед.` : WEEK_DAYS[String(wd)];
 }
+
 async function loadSchedule(manual) {
-  const cached = localStorage.getItem('ngok_sch_v5');
-  if (cached && !manual) { try { scheduleData = JSON.parse(cached); updateDays(); } catch(e){} }
-  const urls = [
-    CONFIG.GOOGLE_SHEET_CSV_URL,
-    atob('aHR0cHM6Ly9jb3JzcHJveHkuaW8vPw==') + encodeURIComponent(CONFIG.GOOGLE_SHEET_CSV_URL),
-    atob('aHR0cHM6Ly9hcGkuaGNvcnMuc2gvP3VybD0=') + encodeURIComponent(CONFIG.GOOGLE_SHEET_CSV_URL)
-  ];
-  for (const u of urls) {
-    try {
-      const r = await fetch(u), txt = await r.text();
-      if (r.ok && txt && !txt.trim().startsWith('<')) {
-        scheduleData = parseSchedule(parseCSV(txt)); localStorage.setItem('ngok_sch_v5', JSON.stringify(scheduleData)); updateDays(); return;
+  const cacheKey = 'ngok_sch_' + currentGroup;
+  const cached = localStorage.getItem(cacheKey);
+  if (cached && !manual) {
+    try { scheduleData = JSON.parse(cached); updateDays(); } catch(e){}
+  }
+
+  try {
+    const fnUrl = CONFIG.SUPABASE_URL + '/functions/v1/get-schedule';
+    const r = await fetch(fnUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': CONFIG.SUPABASE_ANON_KEY,
+        'Authorization': 'Bearer ' + CONFIG.SUPABASE_ANON_KEY
+      },
+      body: JSON.stringify({ group: currentGroup })
+    });
+    const data = await r.json();
+    if (data && Array.isArray(data.schedule)) {
+      scheduleData = data.schedule;
+      localStorage.setItem(cacheKey, JSON.stringify(scheduleData));
+      updateDays();
+      if (!scheduleData.length) {
+        document.getElementById('sch-box').innerHTML = `<div class="empty">Для группы ${esc(currentGroup)} пар пока нет (строк в таблице: ${data.totalRows || 0})</div>`;
       }
-    } catch(e){}
-  }
-}
-function parseSchedule(rows) {
-  const out = []; let cur = 'Без даты';
-  for (const raw of rows) {
-    const r = raw.map(c => String(c||'').replace(/^[.,\s]+/,'').replace(/\s+/g,' ').trim());
-    if (r[0]) cur = fmtDay(r[0]);
-    if (/^\d{1,2}$/.test(r[1]||'') && r[3] && r[3] !== r[2]) {
-      const link = ((r[5]||'').match(/https?:\/\/[^\s"']+/i)||(r[4]||'').match(/https?:\/\/[^\s"']+/i)||[''])[0];
-      out.push({ day:cur, num:r[1], time:PAIR_TIMES[r[1]]||'', subj:r[2], teach:r[3], room:(r[4]||'').replace(/https?:\/\/[^\s"']+/gi,'').trim(), link });
+      return;
     }
+    if (data && data.error) console.error('Edge Function error:', data.error);
+  } catch(e) {
+    console.error('Fetch error:', e);
   }
-  return out;
+
+  if (!scheduleData.length) {
+    document.getElementById('sch-box').innerHTML = '<div class="empty">Не удалось загрузить расписание. Проверьте интернет.</div>';
+  }
 }
+
+
 function updateDays() {
-  const sel = document.getElementById('f-day'), days = [...new Set(scheduleData.map(x=>x.day))];
-  sel.innerHTML = '<option value="">Все дни недели</option>' + days.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  const days = [...new Set(scheduleData.map(x => x.day))];
+  const sel = document.getElementById('f-day');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">Все дни недели</option>' + days.map(d => `<option value="${escAttr(d)}">${esc(d)}</option>`).join('');
+  if (days.includes(prev)) sel.value = prev;
   renderSchedule();
+  if (typeof initAllGlassSelects === 'function') initAllGlassSelects();
 }
+
 function renderSchedule() {
   const box = document.getElementById('sch-box'), f = document.getElementById('f-day').value;
   const flt = f ? scheduleData.filter(x=>x.day===f) : scheduleData;
@@ -1421,7 +1054,7 @@ function escAttr(s) { return String(s||'').replace(/['"\\]/g, ''); }function tog
 }
 
 async function loadGradeRequests() {
-  const { data } = await sb.from('grade_requests').select('*').order('created_at', { ascending: false });
+  const { data } = await sb.from('grade_requests').select('*').eq('group_name', currentGroup).order('created_at', { ascending: false });
   allGradeReqs = data || [];
   renderGradeRequests(); initAllGlassSelects();
 }
@@ -1442,7 +1075,8 @@ async function submitGradeRequest() {
     grade,
     comment,
     submitted_by: Number(currentUser.tg_id),
-    status: 'pending'
+    status: 'pending',
+    group_name: currentGroup
   }]);
 
   if (error) return alert('Ошибка: ' + error.message);
@@ -1451,7 +1085,6 @@ async function submitGradeRequest() {
   await loadGradeRequests();
   alert('Оценка отправлена на проверку администратору!');
 }
-
 function renderGradeRequests() {
   // 1. Отображаем студенту его активные/отклонённые заявки во вкладке "Оценки"
   const myBox = document.getElementById('my-grade-reqs');
@@ -1627,7 +1260,26 @@ document.addEventListener('click', () => {
 function initAllGlassSelects() {
   document.querySelectorAll('select').forEach(enhanceSelect);
 }
+async function switchGroup(newGroup) {
+  if (!GROUPS_ORDER.includes(newGroup)) return;
+  currentGroup = newGroup;
+  localStorage.setItem('ngok_active_group', currentGroup);
 
+  const sw = document.getElementById('group-switcher');
+  if (sw && sw.value !== currentGroup) sw.value = currentGroup;
+  document.getElementById('hd-sub').textContent = currentGroup;
+
+  scheduleData = [];
+  document.getElementById('sch-box').innerHTML = '<div class="empty">Загружаю расписание...</div>';
+  await loadRoster();
+  loadSchedule(true);
+  await Promise.all([loadGrades(), loadAttendance(), loadTasks(), loadNews(), loadGradeRequests()]);
+  if (canManage()) loadUsersList();
+  renderProfile();
+}
+
+document.getElementById('group-switcher').value = currentGroup;
+document.getElementById('hd-sub').textContent = currentGroup;
 
 initApp();
 </script>
